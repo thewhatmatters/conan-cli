@@ -106,9 +106,15 @@ research behind the method + library choices).
 
 ## Commands
 
-None yet — this repo is greenfield. The moment the scaffold lands, replace
-this section with the exact `build` / `test` / `typecheck` invocations, and
-require every change to pass them before commit.
+TypeScript ESM on Node >= 20 (`npm install` first). Every change must pass
+`npm run typecheck` (and `npm test`, once tests exist) before commit.
+
+```sh
+npm run dev        # run the CLI from source (tsx src/index.ts)
+npm run build      # compile to dist/ (tsc)
+npm run typecheck  # tsc --noEmit
+npm test           # node --test via tsx (test/*.test.ts)
+```
 
 ## Gotchas
 

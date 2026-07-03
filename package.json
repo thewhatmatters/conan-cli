@@ -1,0 +1,29 @@
+{
+  "name": "conan-cli",
+  "version": "0.0.1",
+  "description": "Spec-first project setup CLI for Conan: branded menu, thinking-framework Methods, exec-claude handoff.",
+  "type": "module",
+  "bin": {
+    "conan-cli": "dist/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --import tsx test/*.test.ts"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.11.0",
+    "figlet": "^1.8.0",
+    "gradient-string": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/figlet": "^1.7.0",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
