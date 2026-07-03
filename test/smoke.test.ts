@@ -135,7 +135,8 @@ async function smokeRun(steps: PtyStep[], extraEnv: Record<string, string> = {})
 test("smoke: fresh dir → menu → Karpathy → stub spawned with inherited stdio and the method prompt", async () => {
   const { run, report, projectDir, installedSkills } = await smokeRun([
     { waitFor: "How do you want to start?", send: "\r" }, // Methods (first entry)
-    { waitFor: "Pick a method", send: "\r" }, // Karpathy (first entry)
+    // Registry sorts by name: conan first, Karpathy second.
+    { waitFor: "Pick a method", send: "\x1b[B\r" },
   ]);
 
   assert.equal(run.exitCode, 0, `expected clean exit, output:\n${run.output}`);
@@ -161,6 +162,24 @@ test("smoke: fresh dir → menu → Karpathy → stub spawned with inherited std
   // Dispatch installed the method's skill (US-013) before spawning the agent.
   assert.deepEqual(installedSkills, ["karpathy-spec"]);
   assert.match(run.output, /Installed the karpathy-spec skill/);
+});
+
+test("smoke: fresh dir → menu → conan → stub spawned with the conan-scaffold prompt", async () => {
+  const { run, report, projectDir, installedSkills } = await smokeRun([
+    { waitFor: "How do you want to start?", send: "\r" }, // Methods (first entry)
+    { waitFor: "Pick a method", send: "\r" }, // conan (first entry, sorted by name)
+  ]);
+
+  assert.equal(run.exitCode, 0, `expected clean exit, output:\n${run.output}`);
+  assert.match(run.output, /STUB_AGENT_SPAWNED/);
+  assert.equal(report["argc"], "1");
+  const prompt = report["arg1"] ?? "";
+  assert.match(prompt, /conan-scaffold skill/);
+  assert.match(prompt, /"projectState":"new"/);
+  assert.ok(prompt.includes(`"cwd":${JSON.stringify(projectDir)}`), `context cwd missing in: ${prompt}`);
+  // Dispatch installed the conan method's skill before spawning the agent.
+  assert.deepEqual(installedSkills, ["conan-scaffold"]);
+  assert.match(run.output, /Installed the conan-scaffold skill/);
 });
 
 test("smoke: escape hatch → stub spawned as plain claude (no arguments)", async () => {

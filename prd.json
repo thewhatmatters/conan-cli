@@ -266,6 +266,24 @@
       "priority": 16,
       "passes": true,
       "notes": "User decision 2026-07-03 after completing the first real interview: CLAUDE.md is a best practice and belongs in the Karpathy method at PRD-creation time. Key quality argument: a CLAUDE.md authored from a just-verified spec beats one from a cold interview. PRD Solution bullet + project CLAUDE.md method table already updated to stages 1-4."
+    },
+    {
+      "id": "US-017",
+      "title": "conan method: environment interview \u2192 CLAUDE.md-as-OS (conan-scaffold)",
+      "description": "As a user, I want a light one-pass environment interview that scaffolds a behavioral CLAUDE.md operating system (docs hub with deferred offers, command gates, session rituals, knowledge wiring, build playbook, kind-tuned skills map), so my house setup is one menu pick.",
+      "acceptanceCriteria": [
+        "methods/conan/method.json validates against the registry schema (skill conan-scaffold, detects new+existing, 2 exitable stages)",
+        "Stage prompts: 1-interview.md (five areas; kind is a modifier not a fork; AskUserQuestion for enumerables; existing-codebase mode pre-fills and confirms) and 2-scaffold.md (embedded CLAUDE.md-as-OS template with 'docs instruct, session installs'; DESIGN.md on UI opt-in; never overwrites)",
+        "skills/conan-scaffold/ is self-contained: external skills optional-only ('if available'), stage files resolved via the 4-location ladder, resume marker contract",
+        "Menu + boot manifest pick the method up from the registry with zero code changes",
+        "Smoke test: picking conan installs conan-scaffold and hands off with a prompt naming the skill + inline detection JSON",
+        "Design canon (../conan/docs/conan-setup-design.md \u00a75/\u00a76) and this repo's CLAUDE.md record the 2026-07-03 redefinition (layer stack, CLAUDE.md-as-product vs CLAUDE.md-as-OS)",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 17,
+      "passes": true,
+      "notes": "Built interactively 2026-07-03 (cross-repo canon edit + judgment-heavy method authoring; same pattern as US-011). Design decided in-session with Randy: route buckets replaced by the layer stack; differentiator is what the CLAUDE.md is ABOUT (product vs operating system); interview stays but its subject is the environment; docs-only preserved via 'docs instruct, session installs'. Registry sort puts conan first in the menu \u2014 Karpathy smoke test navigates down one."
     }
   ]
 }

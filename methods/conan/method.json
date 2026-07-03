@@ -1,0 +1,12 @@
+{
+  "id": "conan",
+  "name": "conan",
+  "description": "Light environment interview → CLAUDE.md as the project's operating system",
+  "skill": "conan-scaffold",
+  "detects": ["new", "existing"],
+  "outputs": ["CLAUDE.md", "DESIGN.md"],
+  "stages": [
+    { "id": "interview", "title": "Environment interview", "prompt": "stages/1-interview.md", "exitable": true },
+    { "id": "scaffold", "title": "Scaffold the operating system", "prompt": "stages/2-scaffold.md", "exitable": true, "composes": "craft-claude" }
+  ]
+}

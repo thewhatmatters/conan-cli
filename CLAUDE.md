@@ -44,10 +44,10 @@ research behind the method + library choices).
 
 ## The two v1 Methods
 
-| Method | Interview | Output | Answers |
+| Method | Interview subject | Output | The CLAUDE.md is about |
 |---|---|---|---|
-| **Karpathy** | Deep, multi-round | `PRD.md` + `CLAUDE.md` from the locked spec | *what & why* + a primed workspace |
-| **conan** | Light, one-pass | `CLAUDE.md` (+ `DESIGN.md` on Web route) | *the environment* (without the deep spec) |
+| **Karpathy** | the product (deep, multi-round) | `PRD.md` + `CLAUDE.md` from the locked spec | *the product* (what & why) |
+| **conan** | the environment (light, one-pass) | `CLAUDE.md`-as-OS (+ `DESIGN.md` on UI opt-in) | *the operating system* (how we work here) |
 
 - **Karpathy** (stages 1–4): excavate the goal by interviewing the user →
   draft a small, compartmentalized spec (embedded template; `generate-prd`
@@ -56,11 +56,18 @@ research behind the method + library choices).
   2026-07-03; embedded template, `craft-claude` optional-only, never
   overwrites an existing CLAUDE.md). v1 ends at a reviewed `PRD.md` + its
   `CLAUDE.md`. Stages are exit-able/resumable.
-- **conan** (the house environment scaffolder): route pick → one-screen
-  interview → scaffold docs → hand off by launching a fresh `claude` session
-  in the dir (hand-off is ~free: Claude Code auto-loads `CLAUDE.md`).
-  Routes: **Web app** (CLAUDE.md + DESIGN.md), **API/backend**, **CLI tool**,
-  **Other/blank**. Web is the only route that fires `DESIGN.md`.
+- **conan** (redefined 2026-07-03 — layer stack, not route buckets): light
+  one-pass **environment interview** (what is this / kind / stack + command
+  gates / rituals / build style) → scaffold **`CLAUDE.md`-as-OS**: a
+  *behavioral* hub whose sections encode **deferred offers** that fire in
+  future sessions (spec time → `karpathy-spec` or `generate-prd`; first UI
+  work → `DESIGN.md` via `design-md`; session boundaries → `/handoff` +
+  hook-install offer; knowledge → `wire-vault`; PRD locked →
+  `decompose-prd` → prd.json → runner loop). **Kind is a modifier, not a
+  fork** (web/API/CLI/research/content/other): it tunes the skill map and
+  whether DESIGN.md is offered now. Docs-only holds via **"docs instruct,
+  session installs"** — the method writes no hooks or runner scripts; the
+  handed-off session does, at the moment of need.
 
 ## Hard v1 boundaries (do not creep)
 
@@ -69,8 +76,8 @@ research behind the method + library choices).
   handed-off Claude session builds the structure *from* the docs. Real file
   scaffolding is a possible fast-follow, not v1.
 - **Out of v1:** Karpathy stages 4–6 (verifier, environment, decompose→build),
-  functional "Create a Method", extra conan routes (full-stack, library,
-  content/writing), method chaining.
+  functional "Create a Method", extra conan kinds (full-stack, library,
+  VOICE.md), method chaining.
 - **Compose with existing skills, never reimplement them:** `generate-prd`,
   `decompose-prd`, `craft-claude`, `design-md`, `generate-skill`.
 
@@ -94,10 +101,10 @@ research behind the method + library choices).
 
 - **Language/stack** — not locked. Sibling repos are TypeScript ESM on Node
   (the natural default), but nothing is committed.
-- **Skill names (partially decided 2026-07-03):** the Karpathy method skill
-  is `karpathy-spec` (shipped in `skills/karpathy-spec/`, orchestrating the
-  canonical stage prompts in `methods/karpathy/stages/`). The conan method
-  skill name (e.g. `conan-scaffold`) is still TBD.
+- **Skill names (decided 2026-07-03):** `karpathy-spec` (shipped in
+  `skills/karpathy-spec/`) and `conan-scaffold` (shipped in
+  `skills/conan-scaffold/`), each orchestrating the canonical stage prompts
+  in `methods/<id>/stages/`.
 - **Skill invocation + detection-context passing (decided 2026-07-03):**
   the handoff execs `claude` with an initial prompt that names the skill and
   carries the detection context inline as one-line JSON — no temp context
