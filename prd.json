@@ -34,7 +34,7 @@
         "Tests pass"
       ],
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "notes": "Schema is the PRD's Data model section verbatim; keep it in one exported type so methods stay data-driven."
     },
     {

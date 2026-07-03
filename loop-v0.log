@@ -1,0 +1,3 @@
+prd.json validation: ✅ valid (12 stories, 0 errors, 1 warnings)
+  ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
+── iteration 1 ──────────────────────────────
