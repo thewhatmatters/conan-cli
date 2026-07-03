@@ -1,4 +1,6 @@
 #!/usr/bin/env node
 
-console.log("conan-cli: spec-first project setup (scaffold placeholder)");
+import { splash } from "./splash.js";
+
+splash();
 process.exit(0);
