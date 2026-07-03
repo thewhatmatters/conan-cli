@@ -103,3 +103,17 @@ Next story in the queue is **US-008: the karpathy-spec Claude Code skill** (orch
 prd.json validation: ✅ valid (12 stories, 0 errors, 1 warnings)
   ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
 ── iteration 9 ──────────────────────────────
+**US-008 is done, verified, and committed** (`cd2c4c4`). The `karpathy-spec` Claude Code skill now exists and every acceptance criterion passed.
+
+What I built:
+
+- **`skills/karpathy-spec/SKILL.md`** — a thin orchestrator with trigger-rich frontmatter that sequences the three canonical stage prompts from `methods/karpathy/stages/` without duplicating a word of them (single source of truth, so the method evolves by editing markdown). It carries the hard invariants (docs-only, never overwrite, never reorganize source, no required external skills), a Step-0 context intake that uses the passed `{projectState, cwd, sourceFileCount}` or derives it natively when absent, three-layer stage-file resolution with an honest ask-the-user dead end, resume detection from `PRD.md` shapes (draft header → Stage 2, TBD stubs → fill, `## Verification` → Stage 3), and a finish that names decomposition as the next step without running it.
+- **`skills/karpathy-spec/README.md`** — the plain-language companion the house spec requires.
+- **CLAUDE.md** — moved the skill name out of "Not yet decided": `karpathy-spec` is now recorded as the Karpathy method's skill name, per the story note.
+
+Verification: the **audit-skill structural audit came back with 0 critical and 0 important findings** (two deliberate 🟡 deferrals: a README sentence describing the US-010 handoff that isn't wired yet, and an optional date stamp that belongs in the US-007 stage-file canon). **Typecheck passes and all 26 tests pass** (tests still run via the python3-subprocess workaround since `npm test` isn't allowlisted). `prd.json` marks US-008 passing and `progress.txt` has the summary line.
+
+Per the loop contract I stopped after this one story. Next up is **US-009**, the skill-invocation spike — the handoff-reliability de-risking story the handoff doc flags as the top build risk.
+prd.json validation: ✅ valid (12 stories, 0 errors, 1 warnings)
+  ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
+── iteration 10 ──────────────────────────────

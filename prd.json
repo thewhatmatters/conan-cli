@@ -144,7 +144,7 @@
         "Typecheck passes"
       ],
       "priority": 9,
-      "passes": false,
+      "passes": true,
       "notes": "De-risks the PRD's top risk (skill-invocation reliability) before US-010 depends on it."
     },
     {

@@ -95,6 +95,11 @@ research behind the method + library choices).
   is `karpathy-spec` (shipped in `skills/karpathy-spec/`, orchestrating the
   canonical stage prompts in `methods/karpathy/stages/`). The conan method
   skill name (e.g. `conan-scaffold`) is still TBD.
+- **Skill invocation + detection-context passing (decided 2026-07-03):**
+  the handoff execs `claude` with an initial prompt that names the skill and
+  carries the detection context inline as one-line JSON — no temp context
+  file. 5/5 spike trials triggered the skill; evidence + the pty
+  keystroke-injection fallback in `docs/decisions/handoff-invocation.md`.
 - **Splash/menu rendering** — leaning pty-rendered TUI for the "command"
   feel; not locked.
 - **Resumability mechanics** — detecting/resuming a half-finished method
