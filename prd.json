@@ -176,8 +176,8 @@
         "Typecheck passes"
       ],
       "priority": 11,
-      "passes": false,
-      "notes": "DO THIS STORY INTERACTIVELY WITH THE USER, not in the autonomous loop: it edits the sibling ../conan repo, whose CLAUDE.md flags exactly this change class (pty/terminal edits, dogfooding footguns). If running as a loop agent, skip this story and tell the user it needs an interactive session."
+      "passes": true,
+      "notes": "DONE INTERACTIVELY 2026-07-03. Config surface decided: CONAN_TERMINAL_CMD (what the claude-mode pty launches; defaults to CONAN_CLAUDE_BIN -> bare claude). Deliberately separate from CONAN_CLAUDE_BIN because the /usage throwaway probe spawns CLAUDE_BIN expecting the bare claude TUI — sharing the var broke the probe (verified, then fixed). Verified via automate-browser on an isolated rig (gateway :3799 CONAN_DATA_DIR sandboxed, vite :5199 via CONAN_UI_PORT + CONAN_ALLOWED_ORIGINS): splash+menu render in xterm.js; 'Start Claude instead' boots claude; session correlated in HUD (model chip + context gauge live). ../conan typecheck passes; change uncommitted in ../conan pending user's commit."
     },
     {
       "id": "US-012",
@@ -193,7 +193,7 @@
       ],
       "priority": 12,
       "passes": false,
-      "notes": "Suggested skills: automate-browser (xterm.js visual check). PRD Risks flags clack/figlet rendering in the bundled terminal as a launch risk."
+      "notes": "Suggested skills: automate-browser (xterm.js visual check). PRD Risks flags clack/figlet rendering in the bundled terminal as a launch risk. Test rig from US-011 may still be running: gateway :3799 (CONAN_TERMINAL_CMD wired to dist/index.js, CONAN_ALLOWED_ORIGINS set), vite :5199 — reuse it (browse http://localhost:5199, dismiss the What's New + Welcome modals first). Known US-011 observations to check: the ⚔ glyph renders as × in xterm.js (pick a glyph with reliable fallback or accept), and zsh shell-integration noise above the splash is pre-existing Conan behavior, not conan-cli's."
     }
   ]
 }
