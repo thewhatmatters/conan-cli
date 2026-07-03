@@ -129,7 +129,7 @@
         "Typecheck passes"
       ],
       "priority": 8,
-      "passes": false,
+      "passes": true,
       "notes": "Suggested skills: audit-skill (verification), generate-skill (reference for structure). Skill name 'karpathy-spec' is provisional per PRD open questions — record the final name in CLAUDE.md."
     },
     {

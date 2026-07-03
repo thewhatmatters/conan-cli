@@ -91,7 +91,10 @@ research behind the method + library choices).
 
 - **Language/stack** — not locked. Sibling repos are TypeScript ESM on Node
   (the natural default), but nothing is committed.
-- **Skill names** — e.g. `karpathy-spec`, `conan-scaffold`; naming TBD.
+- **Skill names (partially decided 2026-07-03):** the Karpathy method skill
+  is `karpathy-spec` (shipped in `skills/karpathy-spec/`, orchestrating the
+  canonical stage prompts in `methods/karpathy/stages/`). The conan method
+  skill name (e.g. `conan-scaffold`) is still TBD.
 - **Splash/menu rendering** — leaning pty-rendered TUI for the "command"
   feel; not locked.
 - **Resumability mechanics** — detecting/resuming a half-finished method

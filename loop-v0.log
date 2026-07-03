@@ -87,3 +87,19 @@ This iteration inherited uncommitted work: a prior iteration had written `src/me
 prd.json validation: ✅ valid (12 stories, 0 errors, 1 warnings)
   ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
 ── iteration 8 ──────────────────────────────
+**US-007 (Karpathy method stage prompts) is done, verified, and committed** as `434c1f7`.
+
+What this iteration produced:
+
+- **`methods/karpathy/stages/1-goal.md`** — the goal-excavation interview: goal-not-task, audience, definition of done, and explicit out-of-scope, with instructions to challenge vague answers and keep probing until the goal behind the task is explicit (directly countering the documented AI-interviewer failure of shallow follow-ups). Includes the new-vs-existing adaptation: in an existing codebase the interview subject shifts to the next unit of work after a bounded read.
+- **`methods/karpathy/stages/2-spec.md`** — spec drafting with the full house PRD template (problem / solution / UX flow / technical architecture / data model / roadmap / risks / open questions) embedded in the prompt itself, an explicit "agile, not waterfall" small-scope bias, the docs-only and never-overwrite invariants, and `generate-prd` referenced strictly as an optional enhancement ("if available… never required") so the method is self-contained on customer machines.
+- **`methods/karpathy/stages/3-verify.md`** — assumptions, key decisions, and silently-resolved ambiguities surfaced as one numbered list the user confirms item by item (confirm / change / defer) before the spec locks; bulk approval is resisted and recorded if insisted on.
+- All three files quote their canonical Karpathy prompt verbatim from the research report §1 table, and each states its exit/resume contract (a usable artifact at every stopping point).
+- **New registry test** pins the contract: the shipped `method.json` loads through the US-002 loader, all three referenced stage files exist, each contains its canonical prompt verbatim and an exit/resume section.
+
+Verification: `npm run typecheck` clean, all **26 tests pass** (25 prior + the new stage-prompt test). `prd.json` now marks US-007 `passes: true` and progress.txt has the summary line.
+
+Next story in the queue is **US-008: the karpathy-spec Claude Code skill** (orchestrates these three stages; audit with audit-skill).
+prd.json validation: ✅ valid (12 stories, 0 errors, 1 warnings)
+  ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
+── iteration 9 ──────────────────────────────
