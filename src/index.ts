@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { detect } from "./detect.js";
 import { drainStdin } from "./drain.js";
 import { handoff, type HandoffOptions } from "./handoff.js";
-import { ensureSkillInstalled } from "./install.js";
+import { ensureSkillInstalled, packageVersion } from "./install.js";
+import { renderManifest } from "./manifest.js";
 import { runMenu, type MenuChoice } from "./menu.js";
 import { buildMethodPrompt } from "./prompt.js";
 import { loadRegistry, type Method } from "./registry.js";
@@ -31,16 +32,9 @@ const CLAUDE_COMMAND = process.env["CONAN_CLI_CLAUDE"];
 // so this only covers the gaps between prompts and the handed-off session.
 process.on("SIGINT", () => {});
 
-function detectionLine(sourceFileCount: number): string {
-  if (sourceFileCount === 0) return "Detected: new project — speccing from scratch.";
-  const files = sourceFileCount === 1 ? "source file" : "source files";
-  return `Detected: existing codebase (${sourceFileCount} ${files}) — methods will adapt.`;
-}
-
 /** Registry or menu failure must never strand the user: fall back to plain claude. */
-async function chooseFromMenu(): Promise<MenuChoice> {
+async function chooseFromMenu(methods: Method[]): Promise<MenuChoice> {
   try {
-    const methods = await loadRegistry(METHODS_DIR);
     return await runMenu(methods);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
@@ -85,9 +79,28 @@ async function main(): Promise<never> {
   const cwd = process.cwd();
   splash();
   const detection = await detect(cwd);
-  console.log(`  ${detectionLine(detection.sourceFileCount)}\n`);
 
-  const choice = await chooseFromMenu();
+  // Registry failure degrades to an empty manifest + the menu's escape hatch
+  // path — the boot manifest and the menu must agree on what's loaded.
+  let methods: Method[] = [];
+  let registryError: string | null = null;
+  try {
+    methods = await loadRegistry(METHODS_DIR);
+  } catch (error) {
+    registryError = error instanceof Error ? error.message : String(error);
+  }
+
+  console.log(renderManifest(methods, detection, await packageVersion()));
+  console.log();
+
+  let choice: MenuChoice;
+  if (registryError === null) {
+    choice = await chooseFromMenu(methods);
+  } else {
+    console.error(`conan-cli: ${registryError}`);
+    console.error("Starting plain claude instead.");
+    choice = { kind: "start-claude" };
+  }
   const options: HandoffOptions = { cwd };
   if (CLAUDE_COMMAND !== undefined) options.command = CLAUDE_COMMAND;
   if (choice.kind === "method") {

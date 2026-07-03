@@ -139,7 +139,11 @@ test("smoke: fresh dir → menu → Karpathy → stub spawned with inherited std
   ]);
 
   assert.equal(run.exitCode, 0, `expected clean exit, output:\n${run.output}`);
-  assert.match(run.output, /Detected: new project/);
+  // The boot manifest replaced the old detection line (methods/skills/project rows).
+  assert.match(run.output, /new project — speccing from scratch/);
+  assert.match(run.output, /Karpathy/);
+  // ANSI dim codes may sit between skill name and version in the skills row.
+  assert.match(run.output, /karpathy-spec .*v\d+\.\d+\.\d+/);
   // Inherited stdio, outbound: the stub's stdout reached the outer pty.
   assert.match(run.output, /STUB_AGENT_SPAWNED/);
   // Inherited stdio, inbound: the stub's own fds are the pty, not pipes.

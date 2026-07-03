@@ -54,7 +54,8 @@ function defaultSkillsDir(): string {
   return process.env["CONAN_CLI_SKILLS_DIR"] ?? join(homedir(), ".claude", "skills");
 }
 
-async function packageVersion(): Promise<string> {
+/** Current conan-cli package version ("0.0.0" when unreadable). */
+export async function packageVersion(): Promise<string> {
   const raw = await readFile(join(PKG_ROOT, "package.json"), "utf8");
   const version = (JSON.parse(raw) as { version?: unknown }).version;
   return typeof version === "string" ? version : "0.0.0";

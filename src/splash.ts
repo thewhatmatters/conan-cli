@@ -1,5 +1,16 @@
 import figlet from "figlet";
 
+import {
+  envColorMode,
+  envNoColor,
+  fg,
+  hexToRgb,
+  lerp,
+  RESET,
+  type ColorMode,
+  type Rgb,
+} from "./color.js";
+
 /**
  * Branded CONAN splash — solid-block figlet wordmark with a vertical
  * cream→umber ramp on the block faces and a deep-brown shadow layer on the
@@ -28,7 +39,7 @@ const RAMP = ["#F7E7C3", "#FFC24B", "#E67E22", "#7C3F00"];
 /** Deep brown for the font's shadow/box-drawing characters. */
 const SHADOW = "#4A2C0B";
 
-export type ColorMode = "truecolor" | "256" | "none";
+export type { ColorMode } from "./color.js";
 
 export interface SplashOptions {
   /** Terminal width; defaults to process.stdout.columns (80 if unknown). */
@@ -41,32 +52,6 @@ export interface SplashOptions {
   colorMode?: ColorMode;
 }
 
-function envNoColor(): boolean {
-  const value = process.env.NO_COLOR;
-  return value !== undefined && value !== "";
-}
-
-/** Truecolor only when COLORTERM says so; otherwise approximate in 256. */
-function envColorMode(): ColorMode {
-  const colorterm = process.env.COLORTERM ?? "";
-  return /truecolor|24bit/i.test(colorterm) ? "truecolor" : "256";
-}
-
-interface Rgb {
-  r: number;
-  g: number;
-  b: number;
-}
-
-function hexToRgb(hex: string): Rgb {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return { r: (n >> 16) & 0xff, g: (n >> 8) & 0xff, b: n & 0xff };
-}
-
-function lerp(a: number, b: number, t: number): number {
-  return Math.round(a + (b - a) * t);
-}
-
 /** Sample the multi-stop face ramp at t in [0, 1]. */
 function rampAt(t: number): Rgb {
   const stops = RAMP.map(hexToRgb);
@@ -77,21 +62,6 @@ function rampAt(t: number): Rgb {
   const b = stops[i + 1]!;
   return { r: lerp(a.r, b.r, f), g: lerp(a.g, b.g, f), b: lerp(a.b, b.b, f) };
 }
-
-/** Nearest xterm-256 color via the 6×6×6 cube. */
-function rgbTo256(c: Rgb): number {
-  const level = (v: number) =>
-    v < 48 ? 0 : v < 115 ? 1 : Math.min(5, Math.round((v - 35) / 40));
-  return 16 + 36 * level(c.r) + 6 * level(c.g) + level(c.b);
-}
-
-function fg(c: Rgb, mode: ColorMode): string {
-  return mode === "truecolor"
-    ? `\x1b[38;2;${c.r};${c.g};${c.b}m`
-    : `\x1b[38;5;${rgbTo256(c)}m`;
-}
-
-const RESET = "\x1b[0m";
 
 /** Box-drawing range (U+2500–U+257F) is the font's shadow layer. */
 function isShadowChar(ch: string): boolean {
