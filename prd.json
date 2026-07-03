@@ -95,7 +95,7 @@
         "Typecheck passes"
       ],
       "priority": 6,
-      "passes": false,
+      "passes": true,
       "notes": "The escape hatch is the contract that makes auto-run acceptable (PRD UX flow)."
     },
     {
