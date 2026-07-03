@@ -41,7 +41,9 @@ export function renderSplash(options: SplashOptions = {}): string {
   const isTTY = options.isTTY ?? process.stdout.isTTY === true;
   const noColor = options.noColor ?? envNoColor();
 
-  const plainBanner = `⚔  ${WORDMARK} — ${TAGLINE}`;
+  // ◆ (U+25C6) over ⚔: crossed-swords fits the brand but lacks glyph
+  // coverage in common monospace fonts — xterm.js renders it as ×.
+  const plainBanner = `◆  ${WORDMARK} — ${TAGLINE}`;
   if (!isTTY || columns < MIN_ART_COLUMNS) return plainBanner;
 
   const art = figlet
@@ -55,7 +57,7 @@ export function renderSplash(options: SplashOptions = {}): string {
   if (artWidth > columns) return plainBanner;
 
   const wordmark = noColor ? art : gradient(RAMP).multiline(art);
-  return `${wordmark}\n\n  ⚔  ${TAGLINE}`;
+  return `${wordmark}\n\n  ◆  ${TAGLINE}`;
 }
 
 /** Print the splash (plus a trailing blank line) to stdout. */

@@ -324,5 +324,9 @@ Conan Premium's insight layer. Gating setup would cut the funnel.
   method; a native submenu may feel snappier. Decide in v1.
 - Verbatim text of Karpathy's March 2026 X thread for the skill's
   references (coverage quotes fragments; consider an `ingest-source` pass).
-- Exact Conan.app config surface for the pty swap (env var? settings
-  toggle?) — decide when wiring the integration.
+- ~~Exact Conan.app config surface for the pty swap~~ **Decided 2026-07-03
+  (US-011):** `CONAN_TERMINAL_CMD` — what the claude-mode pty launches,
+  defaulting to `CONAN_CLAUDE_BIN` (bare claude). Kept separate from
+  `CONAN_CLAUDE_BIN` because the `/usage` throwaway probe needs the bare
+  claude TUI; sharing one var demonstrably broke the probe. A user-facing
+  settings toggle can wrap the env var later.

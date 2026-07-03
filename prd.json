@@ -192,8 +192,42 @@
         "Tests pass"
       ],
       "priority": 12,
-      "passes": false,
+      "passes": true,
       "notes": "Suggested skills: automate-browser (xterm.js visual check). PRD Risks flags clack/figlet rendering in the bundled terminal as a launch risk. Test rig from US-011 may still be running: gateway :3799 (CONAN_TERMINAL_CMD wired to dist/index.js, CONAN_ALLOWED_ORIGINS set), vite :5199 — reuse it (browse http://localhost:5199, dismiss the What's New + Welcome modals first). Known US-011 observations to check: the ⚔ glyph renders as × in xterm.js (pick a glyph with reliable fallback or accept), and zsh shell-integration noise above the splash is pre-existing Conan behavior, not conan-cli's."
+    },
+    {
+      "id": "US-013",
+      "title": "Handoff installs the method's skill",
+      "description": "As a user in a fresh directory, I want the chosen method's skill to actually be available in the handed-off claude session, so the interview starts instead of 'Unknown skill'.",
+      "acceptanceCriteria": [
+        "src/install.ts: ensureSkillInstalled(method) copies the bundled skill (including the method's stage prompt files, so the deployed skill is fully self-contained) into ~/.claude/skills/<skill> when it is missing or carries an older conan-cli version stamp",
+        "The installed copy carries a version/provenance stamp (e.g. a managed-by-conan-cli marker with the package version); an existing skill dir WITHOUT our stamp is never touched — warn and continue with a one-line notice instead",
+        "Dispatch path calls ensureSkillInstalled before spawning claude for a method; 'Start Claude instead' installs nothing",
+        "Unit tests: fresh install, up-to-date no-op, stale-version refresh, unmanaged-dir refusal (use a temp HOME or an env override for the skills dir)",
+        "Real e2e reproducing the field failure: fresh empty dir with NO pre-seeded .claude, dispatch Karpathy, session reaches the Stage-1 interview (transcript evidence in the loop log)",
+        "docs/decisions/handoff-invocation.md updated with the install mechanism",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": "Field bug found by the user 2026-07-03: handoff prompt fired correctly but claude reported 'Unknown skill: karpathy-spec' — the US-009 spike pre-copied the skill into its scratch dirs, so deployment was never exercised. The PRD's skill-distribution decision says conan-cli ships and installs its own skills; this story is that install. NOTE: an interim hand-seeded copy exists at ~/.claude/skills/karpathy-spec + ~/.claude/methods/karpathy/stages (2026-07-03, no provenance stamp) — the installer should REPLACE it and stamp it, this one copy is known-replaceable despite the unmanaged-dir refusal rule."
+    },
+    {
+      "id": "US-014",
+      "title": "Stdin-drain grace window after menu cancel",
+      "description": "As a user who double-taps Ctrl-C, I want the second Ctrl-C to die harmlessly instead of blowing through the menu AND the just-booting claude, dumping me in a bare shell.",
+      "acceptanceCriteria": [
+        "After a menu cancel (isCancel) resolves to start-claude, conan-cli waits ~400ms draining/discarding pending stdin input before spawning claude (SIGINT already no-ops per US-010, so a rapid second Ctrl-C lands in the gap and is discarded)",
+        "The drain applies only to the cancel path — an explicit 'Start Claude instead' selection spawns immediately with no perceptible delay",
+        "Unit or pty test: menu cancel followed within 200ms by a second Ctrl-C still results in claude spawning (stub agent receives no interrupt, spawn args intact)",
+        "No change to the one-keystroke escape contract (explicit menu entry unaffected)",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": "Field papercut found by the user 2026-07-03: Ctrl-C x2 in Conan = menu cancel -> claude boots -> second Ctrl-C exits claude -> Conan's pty fallback drops to bare zsh ('got out of the ui'). Each layer is by-design; the composition is the bug. Fix is contained in conan-cli's cancel path — do NOT touch Conan's shell fallback."
     }
   ]
 }
