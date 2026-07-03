@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { detect } from "./detect.js";
+import { drainStdin } from "./drain.js";
 import { handoff, type HandoffOptions } from "./handoff.js";
 import { ensureSkillInstalled } from "./install.js";
 import { runMenu, type MenuChoice } from "./menu.js";
@@ -92,6 +93,11 @@ async function main(): Promise<never> {
   if (choice.kind === "method") {
     await installMethodSkill(choice.method);
     options.initialPrompt = buildMethodPrompt(choice.method, detection);
+  } else if (choice.cancelled === true) {
+    // Cancel path only: a rapid second Ctrl-C lands in this grace window
+    // and is discarded instead of killing the just-booting claude. The
+    // explicit "Start Claude instead" pick stays instant.
+    await drainStdin();
   }
   return handoff(options);
 }

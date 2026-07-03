@@ -24,8 +24,10 @@ const ptyHost = fileURLToPath(new URL("./fixtures/pty-host.py", import.meta.url)
 
 interface PtyStep {
   /** Substring of the pty output to wait for before sending. */
-  waitFor: string;
-  /** Raw keystrokes to write once the marker appears. */
+  waitFor?: string;
+  /** Alternative trigger: send this many ms after the previous step's send. */
+  delayMs?: number;
+  /** Raw keystrokes to write once the trigger fires. */
   send: string;
 }
 
@@ -43,16 +45,32 @@ function runInPty(cwd: string, env: Record<string, string>, steps: PtyStep[]): P
     });
     let output = "";
     let step = 0;
+    let waitingOnTimer = false;
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
       reject(new Error(`pty run timed out at step ${step}; output so far:\n${output}`));
     }, 30_000);
-    child.stdout.on("data", (chunk: Buffer) => {
-      output += chunk.toString();
-      while (step < steps.length && output.includes(steps[step]!.waitFor)) {
-        child.stdin.write(steps[step]!.send);
+    const advance = (): void => {
+      while (!waitingOnTimer && step < steps.length) {
+        const current = steps[step]!;
+        if (current.delayMs !== undefined) {
+          waitingOnTimer = true;
+          step += 1;
+          setTimeout(() => {
+            if (!child.stdin.destroyed) child.stdin.write(current.send);
+            waitingOnTimer = false;
+            advance();
+          }, current.delayMs);
+          return;
+        }
+        if (current.waitFor === undefined || !output.includes(current.waitFor)) return;
+        child.stdin.write(current.send);
         step += 1;
       }
+    };
+    child.stdout.on("data", (chunk: Buffer) => {
+      output += chunk.toString();
+      advance();
     });
     child.stderr.on("data", (chunk: Buffer) => (output += chunk.toString()));
     child.once("error", (error) => {
@@ -84,7 +102,7 @@ interface SmokeRun {
   installedSkills: string[];
 }
 
-async function smokeRun(steps: PtyStep[]): Promise<SmokeRun> {
+async function smokeRun(steps: PtyStep[], extraEnv: Record<string, string> = {}): Promise<SmokeRun> {
   await chmod(stubAgent, 0o755); // git may not preserve the exec bit
   const projectDir = await realpath(await mkdtemp(join(tmpdir(), "conan-smoke-")));
   const scratch = await mkdtemp(join(tmpdir(), "conan-smoke-report-"));
@@ -97,6 +115,7 @@ async function smokeRun(steps: PtyStep[]): Promise<SmokeRun> {
         CONAN_CLI_CLAUDE: stubAgent,
         CONAN_SMOKE_RESULT: resultFile,
         CONAN_CLI_SKILLS_DIR: skillsDir,
+        ...extraEnv,
       },
       steps,
     );
@@ -151,5 +170,26 @@ test("smoke: escape hatch → stub spawned as plain claude (no arguments)", asyn
   assert.equal(report["argc"], "0");
   assert.equal(report["stdin_tty"], "yes");
   // "Start Claude instead" installs nothing (US-013).
+  assert.deepEqual(installedSkills, []);
+});
+
+test("smoke: menu cancel + rapid second Ctrl-C still lands in claude (US-014 drain)", async () => {
+  // The stub lingers 600ms so a Ctrl-C that leaked past the drain would hit
+  // it (SIGINT to the foreground process group) and show up as interrupted=yes.
+  const { run, report, installedSkills } = await smokeRun(
+    [
+      { waitFor: "How do you want to start?", send: "\x03" }, // cancel the menu
+      { delayMs: 120, send: "\x03" }, // rapid second Ctrl-C, inside the 400ms drain window
+    ],
+    { CONAN_SMOKE_LINGER: "0.6" },
+  );
+
+  assert.equal(run.exitCode, 0, `expected clean exit, output:\n${run.output}`);
+  assert.match(run.output, /STUB_AGENT_SPAWNED/);
+  // The second Ctrl-C was drained: the stub never saw an interrupt.
+  assert.equal(report["interrupted"], "no");
+  // Cancel resolves to plain claude — no method prompt, nothing installed.
+  assert.equal(report["argc"], "0");
+  assert.equal(report["stdin_tty"], "yes");
   assert.deepEqual(installedSkills, []);
 });

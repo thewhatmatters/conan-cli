@@ -9,7 +9,9 @@ import type { Method } from "./registry.js";
  * non-interactive context resolves to it — never to a crash.
  */
 
-export type MenuChoice = { kind: "start-claude" } | { kind: "method"; method: Method };
+export type MenuChoice =
+  | { kind: "start-claude"; cancelled?: true }
+  | { kind: "method"; method: Method };
 
 export interface MenuIO {
   /** Whether stdin AND stdout are TTYs; defaults to the real process. */
@@ -19,6 +21,14 @@ export interface MenuIO {
 type TopAction = "methods" | "create-method" | "start-claude";
 
 const START_CLAUDE: MenuChoice = { kind: "start-claude" };
+
+/**
+ * Cancel resolves to start-claude like the explicit entry, but stays
+ * distinguishable: the dispatch gives the cancel path a stdin-drain grace
+ * window (a rapid second Ctrl-C must not blow through into the booting
+ * claude), while an explicit pick spawns immediately.
+ */
+const CANCELLED: MenuChoice = { kind: "start-claude", cancelled: true };
 
 /** Sentinel for the submenu's explicit way back to the top level. */
 const BACK = "back";
@@ -59,7 +69,8 @@ export async function runMenu(methods: Method[], io: MenuIO = {}): Promise<MenuC
       message: "How do you want to start?",
       options: topLevelOptions(),
     });
-    if (isCancel(action) || action === "start-claude") return START_CLAUDE;
+    if (isCancel(action)) return CANCELLED;
+    if (action === "start-claude") return START_CLAUDE;
 
     if (action === "create-method") {
       log.info("Create a Method is coming soon — nothing to do here yet.");
@@ -74,7 +85,7 @@ export async function runMenu(methods: Method[], io: MenuIO = {}): Promise<MenuC
       message: "Pick a method",
       options: [...methodOptions(methods), { value: BACK, label: "← Back" }],
     });
-    if (isCancel(picked)) return START_CLAUDE;
+    if (isCancel(picked)) return CANCELLED;
     if (picked === BACK) continue;
     return { kind: "method", method: picked };
   }
