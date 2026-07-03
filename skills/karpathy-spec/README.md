@@ -13,11 +13,12 @@ off to Claude; this skill is what runs inside that Claude session.
 
 ## What you get
 
-One file: a reviewed, locked `PRD.md` in your project directory, covering
-problem, solution, UX flow, technical architecture, data model, roadmap,
-risks, and open questions — sized deliberately small ("agile, not
-waterfall"). Nothing else is written: no project files, no folders, no
-dependencies.
+A reviewed, locked `PRD.md` in your project directory, covering problem,
+solution, UX flow, technical architecture, data model, roadmap, risks, and
+open questions — sized deliberately small ("agile, not waterfall") — plus
+a `CLAUDE.md` distilled from that locked spec (Stage 4; declinable), so
+every future Claude session in the directory starts primed. Nothing else
+is written: no project files, no folders, no dependencies.
 
 ## How to run it
 
@@ -48,8 +49,9 @@ artifact; re-running the method resumes where you left off.
 ## How it works
 
 `SKILL.md` is a thin orchestrator: it establishes project context (new vs
-existing), locates the three canonical stage prompts, and runs them in
-order — 1 excavate the goal, 2 draft the spec, 3 verify decisions. The
+existing), locates the four canonical stage prompts, and runs them in
+order — 1 excavate the goal, 2 draft the spec, 3 verify decisions,
+4 author `CLAUDE.md` from the locked spec. The
 stage files in `methods/karpathy/stages/` are the single source of truth
 for the method (they carry Karpathy's canonical prompts verbatim), so the
 method can evolve by editing markdown, not the skill.

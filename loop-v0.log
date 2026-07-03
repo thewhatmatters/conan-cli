@@ -164,3 +164,70 @@ prd.json validation: ✅ valid (12 stories, 0 errors, 1 warnings)
 prd.json validation: ✅ valid (12 stories, 0 errors, 1 warnings)
   ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
 ── iteration 1 ──────────────────────────────
+**US-012 is done, verified, and committed** (`52ce596`). That completes the original 12-story v0 backlog — though the user added two new field-bug stories (US-013, US-014) mid-iteration, which are next in line for future runs.
+
+What this iteration delivered:
+
+- **Scripted e2e smoke test in `npm test`** — two new pty-driven tests in `test/smoke.test.ts`: fresh temp dir → conan-cli → real menu keystrokes → the handoff spawns a stub agent that reports back its cwd, argv, and fd tty-ness. This proves inherited stdio in both directions, the target-directory spawn, and the exact US-009 initial-prompt contract (`karpathy-spec` + inline JSON detection context); the escape hatch correctly spawns with zero args. Getting a pty under node's test runner took a detour: macOS `script(1)` rejects the socketpair stdio node provides ("Operation not supported on socket"), and a 0×0 pty makes clack wrap every character — so I added a ~50-line `test/fixtures/pty-host.py` that forks the CLI on a properly sized 80×24 pty.
+- **xterm.js rendering verified in the live Conan UI** (the US-011 rig was still running on :3799/:5199). Wide terminal: gradient figlet wordmark, clack menu symbols, and detection line all render cleanly — screenshot at `docs/verification/us-012-xterm-wide.png`. I also fixed the known glyph bug from US-011: the ⚔ tagline symbol (which xterm.js rendered as ×) is now ◆, which clack already uses and renders reliably.
+- **50-column fallback verified inside xterm.js** — a fresh session at 448px (~50 cols) shows the single-line `◆ CONAN — spec-first project setup` banner with no wrapped art (`docs/verification/us-012-xterm-50col.png`).
+- **README.md quickstart** written (install, run, what to expect, dev commands).
+- **Typecheck passes and all 30 tests pass.** One stub bug found and fixed along the way: the tty probe originally ran inside the report-file redirection, so it was testing the file instead of the inherited stdout.
+
+The commit also carries the small uncommitted PRD bookkeeping the interrupted prior iteration left behind. Note for the next iteration: US-013 (handoff must actually install the method's skill — the field failure was "Unknown skill: karpathy-spec") is now the lowest-priority open story.
+prd.json validation: ✅ valid (14 stories, 0 errors, 1 warnings)
+  ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
+── iteration 2 ──────────────────────────────
+US-013 is done, verified, and committed (`ea0799c`).
+
+## What I did
+
+**The bug:** the handoff prompt fired correctly, but the spawned `claude` said "Unknown skill: karpathy-spec" — conan-cli never actually deployed the skill it names (the US-009 spike had pre-copied it into its scratch dirs, masking this).
+
+**The fix — dispatch now installs the skill before spawning claude:**
+
+- **`src/install.ts`** — `ensureSkillInstalled(method)` copies the bundled skill *plus the method's stage prompt files* into `~/.claude/skills/karpathy-spec` (so the deployed skill is fully self-contained; `CONAN_CLI_SKILLS_DIR` overrides the target for tests). Every copy carries a `.conan-cli.json` provenance stamp; it refreshes only our own older copies, and an existing dir **without** our stamp is never touched (one-line notice, then continue). The copy is built in a staging dir and renamed into place so a crash can't strand a stamp-less half-copy. It never throws — install failure is one line and the handoff proceeds.
+- **`src/index.ts`** — method dispatch calls the installer; "Start Claude instead" installs nothing (both asserted in the smoke tests, which now run against a scratch skills dir so they never touch the real `~/.claude`).
+- **`skills/karpathy-spec/SKILL.md`** — stage resolution gains the deployed layout (`stages/` beside SKILL.md) ahead of the repo layout.
+- The interim hand-seeded `~/.claude` copy (flagged as known-replaceable in the story notes) was removed and replaced by a real stamped install.
+
+**Verification:** typecheck clean; all **35 tests pass** (5 new installer unit tests: fresh install / up-to-date no-op / stale-version refresh / unmanaged refusal / version compare). Real e2e reproducing the field failure — fresh empty dir, **no** pre-seeded `.claude`, dispatch Karpathy → installer wrote the stamped copy → a real `claude -p` session with the production prompt reached Stage 1. Transcript evidence:
+
+```
+TOOL Skill {"skill": "karpathy-spec", "args": "{\"projectState\":\"new\",\"cwd\":\"/var/.../us013-e2e-b-xzkcqf_4\",\"sourceFileCount\":0}"}
+TOOL Read {"file_path": "/Users/digitalalchemist/.claude/skills/karpathy-spec/stages/1-goal.md"}
+TEXT  I've read Stage 1. This is a fresh, empty project, so the interview is about
+      the project itself ... Let's begin.  **What do you want to build?**
+```
+
+`docs/decisions/handoff-invocation.md` records the install mechanism; `prd.json` US-013 is marked passing and `progress.txt` updated. Note: the user added **US-015** (3D gradient splash) to prd.json mid-iteration — untouched, and US-014 (stdin-drain grace window) is the next story up.
+prd.json validation: ✅ valid (16 stories, 0 errors, 1 warnings)
+  ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
+── iteration 3 ──────────────────────────────
+**US-014 is done, verified, and committed** (`78ddf6a`): the stdin-drain grace window after a menu cancel, so a double-tap Ctrl-C no longer blows through the menu and kills the just-booting claude.
+
+What I built:
+
+- **`src/drain.ts`** — `drainStdin()` holds the terminal for 400ms after a cancel, in raw mode, discarding anything that arrives. Raw mode is the key trick: it turns a rapid second Ctrl-C into a plain `0x03` byte we swallow, instead of a SIGINT the tty would deliver to the whole foreground process group (which is what was killing claude). The stream is handed back paused with its mode restored, so the spawned session inherits a quiet tty.
+- **`src/menu.ts`** — cancel paths now resolve to `{ kind: "start-claude", cancelled: true }`, while the explicit "Start Claude instead" pick and the non-TTY path stay unmarked. That distinction is what lets the dispatch in `src/index.ts` drain *only* on cancel — the one-keystroke escape hatch spawns immediately, unchanged.
+- **Tests (30 → 43, all passing, typecheck clean):** five drain unit tests against a fake stdin, two real-pty menu tests pinning the cancel-vs-explicit marking, and an e2e pty smoke test where a second Ctrl-C lands 120ms after the cancel — the stub agent (upgraded to linger 600ms and trap/report SIGINT) spawns with `interrupted=no` and intact args.
+
+One verification worth calling out: I ran a negative check by temporarily disabling the drain — the new e2e test then fails with the stub reporting the interrupt, proving the test actually reproduces the field bug rather than passing vacuously. Per the story's note, Conan's shell fallback was not touched.
+
+`prd.json` now marks US-014 passing; remaining stories are US-015 (3D gradient splash) and US-016 (Karpathy Stage 4) for the next iterations.
+prd.json validation: ✅ valid (16 stories, 0 errors, 1 warnings)
+  ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
+── iteration 4 ──────────────────────────────
+**US-015 (3D gradient splash) is done, verified, and committed** as `1efeeda` on `loop/conan-cli-v0`.
+
+What I did:
+
+- **Rewrote `src/splash.ts`**: the wordmark now renders in figlet's **ANSI Shadow** solid-block font (with Block/Colossal as a fallback chain), with a vertical **cream→gold→amber→umber** ramp (`#F7E7C3→#FFC24B→#E67E22→#7C3F00`) — one interpolated truecolor step per line, light at top — while the font's box-drawing shadow characters get a distinctly darker **deep brown** (`#4A2C0B`), producing the bevel/drop-shadow read. Raw SGR codes replace gradient-string; truecolor is used only when `COLORTERM` indicates support, with a 6×6×6-cube 256-color approximation otherwise. The US-005 fallbacks (NO_COLOR, non-TTY, <60 columns) are intact.
+- **One design catch**: ANSI Shadow's bottom line is *pure* shadow characters, so ramping across all lines left the umber end invisible. The ramp now spreads across face-bearing lines only — a test caught this before it shipped.
+- **Tests**: replaced the obsolete chalk-subprocess test with 9 splash tests (ramp endpoints, one face color per line, shadow-vs-face character classes, 256-mode leak check, `COLORTERM` detection, tagline pin). **Typecheck passes; all 47 tests pass.**
+- **xterm.js verification** via automate-browser on the still-running US-011 rig (:3799/:5199): full-width shows the solid 3D wordmark cleanly; a fresh 448px session shows the single-line fallback with no wrapped art. Screenshots at `docs/verification/us-015-xterm-{wide,50col}.png`.
+
+I left the pre-existing uncommitted edits to `CLAUDE.md` and `docs/prd-conan-cli.md` alone — they're the user's US-016 context updates, which is the one remaining story (priority 16).
+prd.json validation: ✅ valid (16 stories, 0 errors, 1 warnings)
+  ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
+── iteration 5 ──────────────────────────────

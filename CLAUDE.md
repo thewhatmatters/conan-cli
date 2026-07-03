@@ -46,13 +46,16 @@ research behind the method + library choices).
 
 | Method | Interview | Output | Answers |
 |---|---|---|---|
-| **Karpathy** | Deep, multi-round | `PRD.md` | *what & why* (the plan) |
-| **conan** | Light, one-pass | `CLAUDE.md` (+ `DESIGN.md` on Web route) | *the environment* (the workspace) |
+| **Karpathy** | Deep, multi-round | `PRD.md` + `CLAUDE.md` from the locked spec | *what & why* + a primed workspace |
+| **conan** | Light, one-pass | `CLAUDE.md` (+ `DESIGN.md` on Web route) | *the environment* (without the deep spec) |
 
-- **Karpathy** (stages 1–3): excavate the goal by interviewing the user →
-  draft a small, compartmentalized spec via `generate-prd` → surface
-  assumptions and have the user confirm each explicitly. v1 ends at a
-  reviewed `PRD.md`. Stages are exit-able/resumable.
+- **Karpathy** (stages 1–4): excavate the goal by interviewing the user →
+  draft a small, compartmentalized spec (embedded template; `generate-prd`
+  optional-only) → surface assumptions and have the user confirm each
+  explicitly → **author `CLAUDE.md` from the locked PRD** (decided
+  2026-07-03; embedded template, `craft-claude` optional-only, never
+  overwrites an existing CLAUDE.md). v1 ends at a reviewed `PRD.md` + its
+  `CLAUDE.md`. Stages are exit-able/resumable.
 - **conan** (the house environment scaffolder): route pick → one-screen
   interview → scaffold docs → hand off by launching a fresh `claude` session
   in the dir (hand-off is ~free: Claude Code auto-loads `CLAUDE.md`).

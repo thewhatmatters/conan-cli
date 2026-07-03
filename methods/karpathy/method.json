@@ -1,13 +1,14 @@
 {
   "id": "karpathy",
   "name": "Karpathy",
-  "description": "Deep spec interview → PRD.md (faithful 3-layer method, Layer 1)",
+  "description": "Deep spec interview → PRD.md + CLAUDE.md (faithful 3-layer method, Layer 1)",
   "skill": "karpathy-spec",
   "detects": ["new", "existing"],
-  "outputs": ["PRD.md"],
+  "outputs": ["PRD.md", "CLAUDE.md"],
   "stages": [
     { "id": "goal", "title": "Excavate the goal", "prompt": "stages/1-goal.md", "exitable": true },
     { "id": "spec", "title": "Draft the spec", "prompt": "stages/2-spec.md", "exitable": true, "composes": "generate-prd" },
-    { "id": "verify", "title": "Verify decisions", "prompt": "stages/3-verify.md", "exitable": true }
+    { "id": "verify", "title": "Verify decisions", "prompt": "stages/3-verify.md", "exitable": true },
+    { "id": "environment", "title": "CLAUDE.md from the locked PRD", "prompt": "stages/4-environment.md", "exitable": true, "composes": "craft-claude" }
   ]
 }

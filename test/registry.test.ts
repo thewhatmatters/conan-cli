@@ -74,7 +74,8 @@ test("shipped methods/karpathy/method.json loads via loadMethod", async () => {
   const method = await loadMethod(join(repoRoot, "methods", "karpathy"));
   assert.equal(method.id, "karpathy");
   assert.equal(method.name, "Karpathy");
-  assert.equal(method.stages.length, 3);
+  assert.equal(method.stages.length, 4);
+  assert.deepEqual(method.outputs, ["PRD.md", "CLAUDE.md"]);
 });
 
 test("shipped karpathy stage prompts exist, carry the canonical prompts verbatim, and state exit/resume contracts", async () => {
@@ -84,10 +85,14 @@ test("shipped karpathy stage prompts exist, carry the canonical prompts verbatim
     "bias towards smaller and more compartmentalized specs",
     "make me verify key decisions explicitly to ensure nothing is missed",
   ];
-  assert.equal(method.stages.length, canonical.length);
+  // Stages 1-3 are Karpathy's canonical prompts; stage 4 (CLAUDE.md from the
+  // locked PRD) is the house environment stage and has no canonical line.
+  assert.equal(method.stages.length, 4);
   for (const [i, stage] of method.stages.entries()) {
     const text = await readFile(join(method.dir, stage.prompt), "utf8");
-    assert.ok(text.includes(canonical[i]!), `${stage.prompt} must include its canonical prompt verbatim`);
+    if (i < canonical.length) {
+      assert.ok(text.includes(canonical[i]!), `${stage.prompt} must include its canonical prompt verbatim`);
+    }
     assert.ok(/## Exit \/ resume contract/.test(text), `${stage.prompt} must state its exit/resume contract`);
   }
 });

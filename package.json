@@ -1,6 +1,6 @@
 {
   "name": "conan-cli",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Spec-first project setup CLI for Conan: branded menu, thinking-framework Methods, exec-claude handoff.",
   "type": "module",
   "bin": {

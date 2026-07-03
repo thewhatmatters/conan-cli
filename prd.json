@@ -264,7 +264,7 @@
         "Tests pass"
       ],
       "priority": 16,
-      "passes": false,
+      "passes": true,
       "notes": "User decision 2026-07-03 after completing the first real interview: CLAUDE.md is a best practice and belongs in the Karpathy method at PRD-creation time. Key quality argument: a CLAUDE.md authored from a just-verified spec beats one from a cold interview. PRD Solution bullet + project CLAUDE.md method table already updated to stages 1-4."
     }
   ]

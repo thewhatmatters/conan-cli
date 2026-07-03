@@ -28,11 +28,17 @@ then gets out of the way.
 - A **Method** is a thinking/scaffolding framework implemented as a Claude
   Code skill; the CLI's native job is only splash + menu + detect + invoke.
   Adding a method is a registry entry, not a menu rewrite.
-- **v1 method #1 — Karpathy** (`PRD.md` out): goal-excavation interview →
-  small, compartmentalized spec draft (self-contained house PRD template
-  embedded in the stage prompt; uses `generate-prd` only when present) →
-  explicit
-  verification of key decisions. The exact stage prompts come from the
+- **v1 method #1 — Karpathy** (`PRD.md` + `CLAUDE.md` out): goal-excavation
+  interview → small, compartmentalized spec draft (self-contained house PRD
+  template embedded in the stage prompt; uses `generate-prd` only when
+  present) → explicit verification of key decisions → **Stage 4, environment
+  scaffold (decided 2026-07-03):** a `CLAUDE.md` authored *from* the locked
+  PRD — overview/stack/commands/rules distilled from its verified sections,
+  referencing `PRD.md` as the build source of truth. Embedded house template
+  (self-contained); leverages `craft-claude` only when present, never as a
+  dependency; never overwrites an existing `CLAUDE.md`. Rationale: a
+  CLAUDE.md is Layer-3 best practice, and one authored from a just-verified
+  spec beats one from a cold interview. The exact stage prompts come from the
   validated distillation ("interview me to identify the goal of this
   project", "bias towards smaller and more compartmentalized specs", "make me
   verify key decisions explicitly").

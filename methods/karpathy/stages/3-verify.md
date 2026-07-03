@@ -48,8 +48,9 @@ can't outsource your understanding."
    verification was bulk-approved.
 4. **Lock the spec.** When every item is confirmed, changed, or deferred,
    update `PRD.md` one final time and state plainly: the spec is reviewed
-   and locked. Tell the user the natural next step — decomposing the PRD
-   into dependency-ordered tasks for a build loop — without running it.
+   and locked. Then continue to Stage 4 (author `CLAUDE.md` from the
+   locked spec) — it is standard but declinable; the stage file explains
+   how to offer it.
 
 ## Exit / resume contract
 
@@ -58,5 +59,6 @@ usable artifact — the drafted `PRD.md`, plus the verification list with
 its per-item status so far (append it under a `## Verification` heading
 if pausing mid-review, and remove that heading when the review completes).
 A later session resumes by continuing down the unconfirmed items instead
-of regenerating the list. When this stage completes, the method is done:
-v1 of the Karpathy method ends at a reviewed `PRD.md`.
+of regenerating the list. When this stage completes, the spec is locked
+and the method continues to Stage 4 (`CLAUDE.md` from the locked PRD) —
+declinable: a reviewed `PRD.md` alone remains a valid method outcome.
