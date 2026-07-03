@@ -34,6 +34,14 @@ words — not your paraphrase, theirs:
 ## How to interview
 
 - **One question at a time.** This is a conversation, not a form.
+- **Prefer the AskUserQuestion tool whenever the question has enumerable
+  answers.** Audience candidates, definition-of-done shapes, scope cuts,
+  either/or probes, "which of these did you mean" confirmations — present
+  them as AskUserQuestion options (the user picks in a keystroke and can
+  always type into Other). Reserve plain free-text questions for the ones
+  whose whole point is unprompted recall — the opening "what do you want to
+  build?" and the "why?" chains — where offering options would lead the
+  witness. When in doubt after the opening rounds, reach for the tool.
 - **Challenge vague answers.** "Better", "easier", "modern", "clean" are
   not answers — ask "better than what, for whom, measured how?" The known
   failure mode of AI interviewers is not probing deeply enough and settling

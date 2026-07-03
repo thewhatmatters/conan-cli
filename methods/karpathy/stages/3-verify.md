@@ -28,11 +28,14 @@ can't outsource your understanding."
      chosen mitigation);
    - every **ambiguity** you resolved silently — resolve it loudly here
      instead.
-2. **Walk it item by item.** Present each item one at a time (or in small
-   themed groups if the user asks for speed), phrased as a decision to
-   confirm, not a summary to skim: state the decision, the alternative(s)
-   rejected, and why. The user answers each with confirm / change /
-   defer.
+2. **Walk it item by item — via the AskUserQuestion tool.** Present each
+   item as an AskUserQuestion: the question states the decision, the
+   alternative(s) rejected, and why; the options are **Confirm** /
+   **Change** / **Defer** (when the rejected alternatives are concrete,
+   offer them as the Change options directly). Batch up to 4 themed items
+   per tool call for speed — still one explicit answer per item, never a
+   blanket approval. Fall back to plain text only if the tool is
+   unavailable.
    - **Confirm** → mark it verified.
    - **Change** → edit `PRD.md` immediately, then re-confirm the edited
      item.
