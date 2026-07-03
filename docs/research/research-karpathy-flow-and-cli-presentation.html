@@ -1,0 +1,301 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The Karpathy flow + beautiful CLI presentation (conan-cli) — deep-research</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fg: #111; --muted: #555; --line: #ddd; --bg: #fff;
+    --code-bg: #f4f4f5; --link: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fg: #e7e7e7; --muted: #9aa0a6; --line: #2a2a2a; --bg: #161616;
+      --code-bg: #1f1f1f; --link: #79a8ff;
+    }
+  }
+  html, body { background: var(--bg); color: var(--fg); }
+  body {
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    max-width: 800px; margin: 2rem auto; padding: 0 1rem;
+  }
+  h1 { margin: 0 0 .25rem; font-size: 1.85rem; }
+  h2 {
+    margin: 2rem 0 .5rem; padding-bottom: .2rem;
+    border-bottom: 1px solid var(--line); font-size: 1.2rem;
+  }
+  h3 { margin: 1.25rem 0 .35rem; font-size: 1.0rem; color: var(--muted); }
+  a { color: var(--link); }
+  .meta { color: var(--muted); font-size: .9rem; margin: 0 0 1.25rem; }
+  .question {
+    border-left: 3px solid var(--line); padding: .35rem .75rem;
+    color: var(--muted); margin: 0 0 1rem; font-style: italic;
+  }
+  .summary { margin: 0 0 2rem; }
+  section p { white-space: pre-wrap; margin: .25rem 0 0; }
+  pre, code {
+    background: var(--code-bg); border-radius: 4px;
+    font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  pre { padding: .75rem; overflow-x: auto; }
+  code { padding: 0 .25rem; }
+  ol.sources li { margin: .25rem 0; }
+  .provider-tag {
+    display: inline-block; padding: 0 .35rem; margin-left: .35rem;
+    font-size: .75rem; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 3px; vertical-align: 1px;
+  }
+  footer {
+    margin-top: 3rem; padding-top: .75rem; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: .85rem;
+  }
+</style>
+
+<h1>The Karpathy flow + beautiful CLI presentation (conan-cli)</h1>
+<p class="meta">feature research &middot; depth: standard &middot; 2026-07-03</p>
+<p class="question">How should conan-cli implement the Karpathy method as a guided CLI interview flow producing PRD.md, and what makes the executable visually beautiful?</p>
+<p class="summary">The method is real, current, and stronger than when the design doc was written:
+Karpathy&#x27;s April 2026 Sequoia talk and his own blog summary reframe it as
+**&quot;agentic engineering&quot;** — the human designs a detailed spec with the agent
+and owns oversight, while agents write ~80% of the code. His canon quote for
+our purposes: *&quot;Traditional software automates what you can specify. LLMs
+automate what you can verify.&quot;* The 3-layer distillation (spec → verifier →
+environment) in our seed doc matches both his primary statements and the wider
+YouTube/article ecosystem. Critically, Karpathy is **anti-ceremony** — the
+spec-driven tools that turned this into heavy multi-file workflows (Kiro,
+spec-kit) are drawing serious criticism for problem-size mismatch and review
+burden, so conan-cli should implement the method as a **light, data-driven
+stage registry** producing one compact `PRD.md`, not a `.specify/` folder of
+artifacts. For presentation: **@clack/prompts** (~2KB, gorgeous defaults,
+TypeScript/ESM-native) for the menu shell plus **figlet + gradient-string**
+for a branded splash; **Ink is what Claude Code itself uses** but is overkill
+for a menu that hands off to a pty — Conan.app is already the dashboard.
+
+---</p>
+
+<section id="state_of_the_art"><h2>State of the art</h2><p>### Karpathy&#x27;s own timeline (why the method looks the way it does)
+
+- **June 2025 — &quot;Software Is Changing (Again)&quot; (YC AI Startup School).**
+  Software 3.0: natural language as the programming interface; the **autonomy
+  slider** (tab-complete → full agent) and the &quot;Iron Man suit&quot; framing —
+  augmentation with a human at the center, verification loops kept fast
+  ([YC library](https://www.ycombinator.com/library/MW-andrej-karpathy-software-is-changing-again),
+  [Andrew Miller on autonomy sliders](https://andrewships.substack.com/p/autonomy-sliders)).
+- **Oct 2025 — Dwarkesh interview.** &quot;Animals vs ghosts&quot;; at this point he
+  reported agents &quot;didn&#x27;t work well&quot; for novel code like nanochat — slop,
+  wrong abstractions
+  ([Simon Willison&#x27;s notes](https://simonwillison.net/2025/Oct/18/agi-is-still-a-decade-away)).
+- **Dec 2025 — the inflection.** *&quot;Coding agents basically didn&#x27;t work before
+  December and basically work since,&quot;* he wrote on X in March 2026, calling it
+  *&quot;extremely disruptive to the default programming workflow&quot;*
+  ([Forbes](https://www.forbes.com/sites/josipamajic/2026/03/22/ai-agents-wrote-80-of-karpathys-code-junior-developers-are-paying-the-price)).
+  His mix flipped from *&quot;80% manual+autocomplete coding and 20% agents in
+  November to 80% agent coding and 20% edits+touchups&quot;*
+  ([To Data &amp; Beyond distillation](https://todatabeyond.substack.com/p/turning-andrej-karpathys-llm-coding)).
+  Also from the thread: *&quot;I&#x27;ve never felt this much behind as a programmer.
+  The profession is being dramatically refactored…&quot;*
+  ([Futurum](https://futurumgroup.com/insights/karpathys-thread-signals-ai-driven-development-breakpoint)).
+- **April 2026 — &quot;From Vibe Coding to Agentic Engineering&quot; (Sequoia Ascent).**
+  The current canon
+  ([talk](https://www.youtube.com/watch?v=96jN2OCOfLs),
+  [Karpathy&#x27;s own summary](https://karpathy.bearblog.dev/sequoia-ascent-2026)):
+  - **Vibe coding &quot;raises the floor&quot;; agentic engineering &quot;raises the
+    ceiling&quot;** — professional discipline supervising fallible agents.
+  - The spec is the human&#x27;s job: *&quot;you work with your agent to design a
+    detailed spec … You are in charge of oversight&quot;* and *&quot;aesthetics,
+    judgment, taste, and oversight.&quot;*
+  - **Verification is the load-bearing wall:** *&quot;Traditional software
+    automates what you can specify. LLMs automate what you can verify.&quot;*
+  - Agents still can&#x27;t simplify (his microGPT experience: *&quot;I kept trying to
+    prompt an LLM to simplify more and more, and it just couldn&#x27;t&quot;*), so
+    review/taste stays human.
+  - The scarce skill set — and effectively conan-cli&#x27;s job description:
+    *&quot;Can the candidate decompose work for agents? Can they write useful
+    specs? Can they preserve quality while moving fast?&quot;*
+  - North star (unchanged since the seed doc): *&quot;You can outsource your
+    thinking, but you can&#x27;t outsource your understanding.&quot;*
+- He explicitly dislikes plan mode as too shallow — *&quot;there&#x27;s something more
+  general where you have to work with your agent to design a spec that is
+  very detailed&quot;* (seed doc, 01:25).
+
+### The 3-layer distillation (validated)
+
+The seed doc&#x27;s structure matches the primary sources and the wider ecosystem
+([vensas &quot;Three Layers&quot;](https://vensas.de/en/blog/karpathy-three-layers)):
+
+| Layer | Moves | Exact prompts (from the seed distillation) |
+|---|---|---|
+| **1 · Spec** | goal-not-task → agile/compartmentalized → verify decisions | &quot;interview me to identify the goal of this project&quot;; &quot;bias towards smaller and more compartmentalized specs&quot;; &quot;make me verify key decisions explicitly to ensure nothing is missed&quot; |
+| **2 · Verifier** | eval criteria up front → second-model critic → external signal | &quot;Outline the evaluation criteria you will use to ensure a high-quality final product. Be precise.&quot; |
+| **3 · Environment** | CLAUDE.md → knowledge base → skills → guardrails by cost of error (always/ask-first/never; PreToolUse hooks) | — |
+
+Boris Cherny (Claude Code creator), quoted in the seed: *&quot;If Claude has a
+feedback loop, it will 2–3x the quality of the final result.&quot;*
+
+### The video/article landscape (coverage confirms demand)
+
+- [Stop Prompting Claude. Use Karpathy&#x27;s Method Instead.](https://www.youtube.com/watch?v=7zZy1QTvokM)
+  — Austin Marchese, Jun 2026, **565K+ views** (our seed).
+- [Andrej Karpathy Just 10x&#x27;d Everyone&#x27;s Claude Code](https://www.youtube.com/watch?v=sboNwYmH3AY)
+  — Nate Herk, Apr 2026, **623K+ views**.
+- [How to 10x Your Claude Code Projects (Karpathy&#x27;s Method)](https://www.youtube.com/watch?v=yfeHoOkn2TI)
+  — Marchese follow-up, Apr 2026.
+- [Karpathy Shared The Right Way To Use Coding Agents](https://www.youtube.com/watch?v=q3u_CB86PlQ)
+  — same layering: durable context, clear rules, reusable knowledge, explicit
+  safety boundaries.
+- Written distillations: [To Data &amp; Beyond](https://todatabeyond.substack.com/p/turning-andrej-karpathys-llm-coding)
+  (tweet → CLAUDE.md rules; note his listed agent error patterns: *silent
+  assumptions, unresolved ambiguity, unnecessary complexity, unauthorized
+  edits beyond scope* — each maps to a stage of our interview),
+  [vensas](https://vensas.de/en/blog/karpathy-three-layers),
+  [Business Insider](https://www.businessinsider.com/andrej-karpathy-programming-unrecognizable-ai-2026-2).
+
+Multiple 500K+-view videos on &quot;the method&quot; = the flow conan-cli productizes
+has a large, current, named audience. &quot;Karpathy setup&quot; as menu branding has
+real search gravity.</p></section>
+
+<section id="adjacent_frameworks"><h2>Adjacent frameworks</h2><p>From [Birgitta Böckeler&#x27;s Martin Fowler article](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)
+and [GitHub&#x27;s spec-kit announcement](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit):
+
+| Tool | Flow | Artifacts |
+|---|---|---|
+| **Amazon Kiro** | Requirements → Design → Tasks | `requirements.md` (user stories + acceptance criteria), `design.md`, `tasks.md`; plus a &quot;steering&quot; memory (`product.md`, `tech.md`, `structure.md`) |
+| **GitHub spec-kit** | Constitution → `/specify` → `/plan` → `/tasks` | many files under `.specify/`, branch per spec, extensive checklists |
+| **Tessl** | spec-as-source | code generated 1:1 from spec files, `// GENERATED FROM SPEC` |
+
+**The criticisms are the design input** (same article, plus
+[Martinelli&#x27;s enterprise post-mortem](https://martinelli.ch/why-spec-driven-development-tools-fail-in-the-enterprise)):
+
+- **Problem-size mismatch** — small tasks become elaborate ceremony.
+- **Review burden** — walls of generated markdown are worse to review than code.
+- **Illusory control** — detailed specs + checklists ≠ agent compliance.
+- Böckeler&#x27;s verdict: the term is &quot;already semantically diffused&quot;; heavy
+  workflows risk *&quot;Verschlimmbesserung&quot;* — making it worse by improving it.
+
+Kiro&#x27;s *steering* trio (product/tech/structure) is conceptually what the
+&quot;conan&quot; method&#x27;s `CLAUDE.md`/`DESIGN.md` output already covers — validation
+for the two-method split in the design doc.
+
+Academic support for the interview core:
+[LLMREI (arXiv 2025)](https://arxiv.org/html/2507.02564v1) found LLMs conduct
+credible zero-shot requirements-elicitation interviews; their characteristic
+failure is **not probing deeply enough / generic follow-ups** — so our stage
+prompts must explicitly force depth (&quot;ask until the goal behind the task is
+explicit; challenge vague answers&quot;). The pattern is mainstream advice
+([GAI Insights](https://gaiinsights.substack.com/p/ask-ai-to-interview-you-to-create)).</p></section>
+
+<section id="options_method"><h2>Options method</h2><p>1. **Data-driven stage registry inside one skill (recommended).** The
+   Karpathy method skill carries stages as data: `{{id, title, goal, prompt
+   template, artifact contribution, exit/resume rules}}` — Stage 1 goal
+   excavation, Stage 2 agile spec draft (composes `generate-prd`), Stage 3
+   explicit decision verification. Updating the method (or adding stages 4–6
+   later: verifier, environment, decompose→build) = editing data, not flow
+   code. This directly satisfies &quot;structured so we can easily update it.&quot;
+2. **Hard-coded linear interview in the CLI.** Fast to build, but the design
+   doc already rejects it: the interviewer must be Claude, and methods must be
+   registry entries.
+3. **Adopt spec-kit/Kiro wholesale.** Rejected — the ceremony criticisms
+   above are exactly what Karpathy&#x27;s &quot;agile, not waterfall&quot; move avoids; and
+   the output would not be Conan-native (`prd.json`/`progress.txt`).
+4. **Chain to build loop immediately (stages 4–6 in v1).** Deferred by the
+   design doc; the research supports deferring — v1 ends at a reviewed,
+   compact `PRD.md`.</p></section>
+
+<section id="options_cli"><h2>Options cli</h2><p>From the [PkgPulse 2026 comparison](https://www.pkgpulse.com/guides/ink-vs-clack-vs-enquirer-interactive-cli-nodejs-2026),
+[clack docs](https://bomb.sh/docs/clack/basics/getting-started),
+[ink repo](https://github.com/vadimdemedes/ink):
+
+| Library | Size | Fit for a menu-shell → pty handoff |
+|---|---|---|
+| **@clack/prompts** | ~2KB, TS/ESM-native | **Best fit.** Beautiful out of the box (the `create-astro` look), 8 prompt types incl. select/multiselect/spinner, `group()` sequences, `isCancel()` cancellation, honors `NO_COLOR`/`isTTY`/CI. Weakness: no autocomplete/live layout — irrelevant here. |
+| **Ink** (+`@inkjs/ui`) | ~150KB + React | React component model, live-updating UIs. **This is what Claude Code itself is built on** ([HN discussion](https://news.ycombinator.com/item?id=46902411), [Better Stack video](https://www.youtube.com/watch?v=qSZwx5_EmSA)); also Gemini CLI, Vercel, Gatsby. Overkill for splash+menu+handoff; PkgPulse: &quot;impractical for simple scaffolding tools.&quot; |
+| **Enquirer** | ~100KB, CJS | 15+ prompt types, 5M weekly downloads, but CJS-first and heavier; nothing we need that clack lacks. |
+
+**Branded splash building blocks:** `figlet` ASCII wordmark + `gradient-string`
+for a color ramp (precedent: [oh-my-logo](https://github.com/shinshin86/oh-my-logo),
+[gradient-figlet](https://github.com/peterfritz/gradient-figlet)), `chalk` for
+accents. The ⚔ CONAN splash in the design doc §2 is exactly this pattern.
+
+**Handoff mechanics (the part most likely to bite):** spawn `claude` with
+`stdio: &#x27;inherit&#x27;` so the child owns the TTY — piped stdio makes interactive
+CLIs like `claude` produce no output / degrade
+([Stack Overflow on claude-as-child-process](https://stackoverflow.com/questions/79826420/calling-claude-cli-as-a-child-process-yields-no-output),
+[freeCodeCamp child-process guide](https://www.freecodecamp.org/news/node-js-child-processes-everything-you-need-to-know-e69498fe970a),
+[Node docs](https://nodejs.org/api/child_process.html)). Inside Conan.app the
+pty layer (node-pty) already exists; standalone, `inherit` suffices — no
+node-pty dependency needed in conan-cli itself.</p></section>
+
+<section id="build_vs_buy"><h2>Build vs buy</h2><p>- **Method flow:** build (it *is* the product) — but compose existing skills
+  (`generate-prd`, `craft-claude`, `design-md`) per the design doc, and keep
+  method definitions as data.
+- **Prompt UI:** buy — @clack/prompts. Hand-rolling ANSI menus buys nothing;
+  clack is 2KB and already the aesthetic benchmark.
+- **Splash:** semi-build — figlet + gradient-string composed into our own
+  small `splash()` (brandable, few lines).
+- **Spec-driven frameworks (Kiro/spec-kit):** don&#x27;t adopt; mine for structure
+  (user-story + acceptance-criteria shaping inside `PRD.md`; steering-docs
+  idea validates the conan method).</p></section>
+
+<section id="gotchas"><h2>Gotchas</h2><p>- **Ceremony creep is the documented failure mode of this whole category**
+  (Fowler/Martinelli). Karpathy&#x27;s own method says small, compartmentalized,
+  exit-able. One `PRD.md`, always exit-able, resumable.
+- **LLM interviewers under-probe** (LLMREI): stage prompts must force depth
+  and explicit assumption surfacing, or the interview converges to generic
+  questions.
+- **Interactive child processes need the TTY** — `stdio: &#x27;inherit&#x27;` (or the
+  host pty). Piping breaks `claude` (SO above).
+- **Terminal compatibility:** clack unicode symbols and figlet output must be
+  verified inside Conan&#x27;s xterm.js and narrow terminals (design width-aware;
+  clack degrades via `isTTY`/CI detection).
+- **The method itself is a moving target** — Karpathy&#x27;s framing evolved
+  vibe-coding (2025) → agentic engineering (2026). Keeping the method
+  registry data-driven is not a nicety; it&#x27;s how we track him.
+- **80/20 review reality:** even at &quot;80% agent coding,&quot; his remaining 20% is
+  *edits + touch-ups + oversight* — the flow should never promise hands-off
+  building; it produces the artifact that makes oversight cheap.</p></section>
+
+<section id="recommendation"><h2>Recommendation</h2><p>1. **Karpathy method = a skill with a data-driven stage registry** (goal
+   interview → agile spec via `generate-prd` → explicit decision
+   verification), one compact `PRD.md` out, every stage exit-able/resumable.
+   Encode the seed doc&#x27;s exact prompts as stage templates; cite the Sequoia
+   material in the skill&#x27;s references so future updates have a canon to diff
+   against.
+2. **CLI shell = @clack/prompts** (`intro`/`select`/`group`/`outro`) + a
+   `figlet`+`gradient-string` branded splash; TypeScript ESM; no Ink, no
+   Enquirer.
+3. **Handoff = spawn `claude` with `stdio: &#x27;inherit&#x27;`** (Conan.app&#x27;s pty
+   handles it when embedded).
+4. PRD should carry the **method-registry schema** and the **stage
+   definitions** as first-class requirements, so decompose-prd turns them
+   into loop-able tasks cleanly.
+
+---</p></section>
+
+<h2>Open questions</h2><ul><li>Exact wording of Karpathy&#x27;s March 2026 X thread (coverage quotes fragments;</li><li>Whether `@clack/prompts`&#x27; symbols render cleanly in Conan&#x27;s bundled</li><li>How Stage-3 &quot;verify key decisions&quot; should render in the terminal (clack</li><li>Karpathy&#x27;s AISN 2026 talk (referenced by the seed video) — no public</li></ul>
+
+<h2>Sources</h2>
+<ol class="sources">
+<li><a href="https://karpathy.bearblog.dev/sequoia-ascent-2026" rel="noopener" target="_blank">Karpathy&#x27;s own talk summary (primary)</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://www.youtube.com/watch?v=96jN2OCOfLs" rel="noopener" target="_blank">Sequoia talk video (primary)</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://www.ycombinator.com/library/MW-andrej-karpathy-software-is-changing-again" rel="noopener" target="_blank">YC Software 3.0 talk (primary)</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://simonwillison.net/2025/Oct/18/agi-is-still-a-decade-away" rel="noopener" target="_blank">Dwarkesh interview notes</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://www.forbes.com/sites/josipamajic/2026/03/22/ai-agents-wrote-80-of-karpathys-code-junior-developers-are-paying-the-price" rel="noopener" target="_blank">March 2026 X thread coverage</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://futurumgroup.com/insights/karpathys-thread-signals-ai-driven-development-breakpoint" rel="noopener" target="_blank">thread quotes</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://todatabeyond.substack.com/p/turning-andrej-karpathys-llm-coding" rel="noopener" target="_blank">tweet → CLAUDE.md distillation</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://www.businessinsider.com/andrej-karpathy-programming-unrecognizable-ai-2026-2" rel="noopener" target="_blank">context</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://vensas.de/en/blog/karpathy-three-layers" rel="noopener" target="_blank">3-layer article</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://www.youtube.com/watch?v=7zZy1QTvokM" rel="noopener" target="_blank">seed video (Marchese)</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://www.youtube.com/watch?v=sboNwYmH3AY" rel="noopener" target="_blank">Nate Herk distillation</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://www.youtube.com/watch?v=yfeHoOkn2TI" rel="noopener" target="_blank">Marchese follow-up</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://www.youtube.com/watch?v=q3u_CB86PlQ" rel="noopener" target="_blank">&quot;Right Way To Use Coding Agents&quot;</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html" rel="noopener" target="_blank">Kiro/spec-kit/Tessl analysis</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit" rel="noopener" target="_blank">spec-kit</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://martinelli.ch/why-spec-driven-development-tools-fail-in-the-enterprise" rel="noopener" target="_blank">SDD criticisms</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://arxiv.org/html/2507.02564v1" rel="noopener" target="_blank">LLMREI elicitation-interview study</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://gaiinsights.substack.com/p/ask-ai-to-interview-you-to-create" rel="noopener" target="_blank">interview pattern</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://www.pkgpulse.com/guides/ink-vs-clack-vs-enquirer-interactive-cli-nodejs-2026" rel="noopener" target="_blank">library comparison</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://bomb.sh/docs/clack/basics/getting-started" rel="noopener" target="_blank">clack</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://news.ycombinator.com/item?id=46902411" rel="noopener" target="_blank">Claude Code built with Ink</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+<li><a href="https://stackoverflow.com/questions/79826420/calling-claude-cli-as-a-child-process-yields-no-output" rel="noopener" target="_blank">handoff gotcha</a><span class="provider-tag">Tavily</span><span class="meta"> &middot; accessed 2026-07-03</span></li>
+</ol>
+
+<footer>Generated by deep-research.</footer>

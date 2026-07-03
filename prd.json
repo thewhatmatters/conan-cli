@@ -1,0 +1,199 @@
+{
+  "project": "conan-cli",
+  "branchName": "loop/conan-cli-v0",
+  "description": "conan-cli v0 (MVP): branded splash + menu over a data-driven Methods registry, new-vs-existing detection, exec-claude handoff, and the Karpathy method end to end (skill + 3 stage prompts -> reviewed PRD.md), plus the Conan.app pty swap.",
+  "generatedAt": "2026-07-03",
+  "sourcePrd": "docs/prd-conan-cli.md",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Scaffold the TypeScript ESM project",
+      "description": "As a developer, I need a typed, buildable project skeleton so every later story has a home and a CI gate.",
+      "acceptanceCriteria": [
+        "package.json with \"type\": \"module\", a \"conan-cli\" bin entry, and scripts: dev (tsx src/index.ts), build, typecheck (tsc --noEmit), test",
+        "tsconfig.json targeting Node >= 20 ESM; src/index.ts prints a placeholder line and exits 0",
+        "Dependencies installed: @clack/prompts, figlet, gradient-string (+ types); tsx + typescript as dev deps",
+        "npm run typecheck and npm run dev both succeed",
+        "Update CLAUDE.md 'Commands' section with the real build/test/typecheck invocations",
+        "Typecheck passes"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Methods registry schema + loader",
+      "description": "As a developer, I need methods defined as data so adding a method is a registry entry, not a menu rewrite.",
+      "acceptanceCriteria": [
+        "src/registry.ts loads and validates methods/*/method.json entries with shape {id, name, description, skill, detects, outputs, stages[{id, title, prompt, exitable, composes?}]}",
+        "Placeholder methods/karpathy/method.json validates and loads (stage prompt files may not exist yet)",
+        "A malformed method.json produces a clear one-line error naming the file and field, not a stack trace",
+        "Unit test covers: valid entry loads, missing required field rejects",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": "Schema is the PRD's Data model section verbatim; keep it in one exported type so methods stay data-driven."
+    },
+    {
+      "id": "US-003",
+      "title": "Project-context detection",
+      "description": "As a user, I want conan-cli to know whether I'm in an empty directory or an existing codebase so the chosen Method can adapt.",
+      "acceptanceCriteria": [
+        "src/detect.ts exports detect(cwd) returning {projectState: 'new' | 'existing', cwd, sourceFileCount}",
+        "'existing' requires source files (code extensions), not just dotfiles/README/docs",
+        "Unit tests: empty dir -> new; dir with only .git + README.md -> new; dir with src/*.ts -> existing",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Claude handoff with inherited stdio",
+      "description": "As a user, I want conan-cli to end by becoming a normal claude session so Conan's observation works unchanged.",
+      "acceptanceCriteria": [
+        "src/handoff.ts spawns claude in the target cwd with stdio: 'inherit' and process exits with the child's exit code",
+        "Supports an optional initial-prompt argument passed through to claude",
+        "If claude is not on PATH, prints a clear install hint (no stack trace) and exits non-zero",
+        "Smoke test: handoff to a stub executable (e.g. /bin/cat) proves TTY passthrough and exit-code propagation",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": "stdio 'inherit' is load-bearing: piped stdio silently breaks interactive CLIs (PRD Risks; SO 79826420)."
+    },
+    {
+      "id": "US-005",
+      "title": "Branded CONAN splash",
+      "description": "As a user, I want a beautiful branded splash on launch so setup feels like a crafted product, not a script.",
+      "acceptanceCriteria": [
+        "src/splash.ts renders the CONAN wordmark via figlet with a gradient-string color ramp plus the 'spec-first project setup' tagline",
+        "Width-aware: below ~60 columns or when stdout is not a TTY, falls back to a plain single-line banner (no wrapped ASCII art)",
+        "Honors NO_COLOR (plain output, no ANSI codes)",
+        "Run 'npm run dev' at 80 and 50 column widths and confirm no wrapping artifacts (capture output in the loop log)",
+        "Typecheck passes"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": "Precedent: oh-my-logo / gradient-figlet (see docs/research report §4)."
+    },
+    {
+      "id": "US-006",
+      "title": "Menu shell over the registry",
+      "description": "As a user, I want a one-keystroke menu asking how I want to start, with a frictionless escape to plain Claude.",
+      "acceptanceCriteria": [
+        "src/menu.ts uses @clack/prompts: top-level select with 'Methods', 'Create a Method (coming soon)' (visibly disabled/inert), and 'Start Claude instead'",
+        "'Methods' opens a submenu built from the registry (name + description per method); menu code contains no hard-coded method names",
+        "Cancel at any prompt (Ctrl-C / isCancel) resolves to the start-claude choice, never a crash or raw stack trace",
+        "Non-TTY stdin/stdout skips the menu entirely and resolves to start-claude",
+        "Typecheck passes"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": "The escape hatch is the contract that makes auto-run acceptable (PRD UX flow)."
+    },
+    {
+      "id": "US-007",
+      "title": "Karpathy method stage prompts",
+      "description": "As a user, I want the Karpathy interview stages encoded as editable markdown so the method is faithful today and updatable as it evolves.",
+      "acceptanceCriteria": [
+        "methods/karpathy/stages/1-goal.md: interview to excavate the goal-not-task, audience, definition of done, and explicit out-of-scope; instructs the interviewer to challenge vague answers and keep probing until the goal behind the task is explicit",
+        "methods/karpathy/stages/2-spec.md: draft a small, compartmentalized spec into PRD.md with the house PRD layout (problem/solution/ux_flow/technical_architecture/data_model/roadmap/risks/open_questions) EMBEDDED in the prompt itself; explicitly biases toward smaller scope ('agile, not waterfall')",
+        "methods/karpathy/stages/3-verify.md: surface every assumption and key decision as an explicit list the user confirms item by item before the spec locks",
+        "Each stage file states its exit/resume contract (the user can stop after any stage with a usable artifact)",
+        "methods/karpathy/method.json references the three stage files and validates against the US-002 loader",
+        "Stage prompts include the three canonical Karpathy prompts verbatim from the research report §1 table",
+        "Self-contained: no stage prompt REQUIRES a skill that conan-cli does not ship — external skills (e.g. generate-prd) may only be referenced as optional enhancements guarded by 'if available'",
+        "Typecheck passes"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": "Skill-distribution decision (PRD Technical architecture): customer machines don't have the developer's personal skill library. generate-prd is an optional enhancement only. Canon: docs/research/research-karpathy-flow-and-cli-presentation.md §1; seed distillation in ../conan/docs/sources/."
+    },
+    {
+      "id": "US-008",
+      "title": "karpathy-spec Claude Code skill",
+      "description": "As a user, I want the handed-off Claude session to run the Karpathy interview as a proper skill so the method executes reliably inside Claude Code.",
+      "acceptanceCriteria": [
+        "skills/karpathy-spec/SKILL.md with valid frontmatter (name, description with trigger phrases) orchestrating the three stages from methods/karpathy/stages/ in order",
+        "Skill accepts the detection context {projectState, cwd, sourceFileCount} and adapts stage 1 ('spec from scratch' vs 'populate from code')",
+        "Skill ends at a reviewed PRD.md in the target directory and tells the user the next step (decomposing into tasks) without running it",
+        "Self-contained: the skill works on a machine with NO personal/global skills installed — everything it needs is embedded in it or shipped in methods/karpathy/",
+        "Audit with audit-skill reports no high-severity findings",
+        "Typecheck passes"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": "Suggested skills: audit-skill (verification), generate-skill (reference for structure). Skill name 'karpathy-spec' is provisional per PRD open questions — record the final name in CLAUDE.md."
+    },
+    {
+      "id": "US-009",
+      "title": "Spike: skill invocation + context passing at handoff",
+      "description": "As a developer, I need to know the reliable mechanism for triggering the method skill in the spawned claude session before wiring the flow end to end.",
+      "acceptanceCriteria": [
+        "Test in a scratch directory: launching claude with an initial prompt naming the karpathy-spec skill triggers it (record pass/fail per attempt, minimum 3 trials)",
+        "Test passing detection context via initial-prompt text vs a temp context file the skill reads; pick one",
+        "Decision + evidence written to docs/decisions/handoff-invocation.md, including the fallback mechanism (slash-command keystroke injection via Conan's pty when embedded)",
+        "CLAUDE.md 'Not yet decided' updated: detection-context question moved to decided",
+        "Typecheck passes"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": "De-risks the PRD's top risk (skill-invocation reliability) before US-010 depends on it."
+    },
+    {
+      "id": "US-010",
+      "title": "Wire the full flow in the entry point",
+      "description": "As a user, I want conan-cli to run splash -> detect -> menu -> handoff as one coherent experience.",
+      "acceptanceCriteria": [
+        "src/index.ts: splash, then detection (result shown as a one-line 'Detected: ...' note), then menu, then dispatch",
+        "'Start Claude instead' execs plain claude in cwd",
+        "Choosing Karpathy execs claude primed to run the karpathy-spec skill with the detection context, using the US-009 mechanism",
+        "Ctrl-C anywhere lands in plain claude, never a stack trace",
+        "Manual end-to-end run in a scratch dir reaches the Stage-1 interview inside claude (record transcript snippet in the loop log)",
+        "Typecheck passes"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "Conan.app pty swap integration",
+      "description": "As a Conan user, I want opening Conan to greet me with the setup menu instead of a bare claude prompt.",
+      "acceptanceCriteria": [
+        "../conan terminal layer (src/terminal/index.ts) supports launching conan-cli instead of bare claude, gated by a config surface (env var or settings value — decide and document)",
+        "Default behavior without the config remains bare claude (no regression for existing users)",
+        "With the swap active, the handed-off claude session is still correlated and observed (session appears in Conan's HUD; hook events flow) — verify in browser using automate-browser skill",
+        "Menu logic remains entirely in conan-cli — no menu strings or flow code land in Conan's gateway/UI",
+        "Conan repo typecheck passes (npm run typecheck in ../conan)",
+        "Typecheck passes"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": "DO THIS STORY INTERACTIVELY WITH THE USER, not in the autonomous loop: it edits the sibling ../conan repo, whose CLAUDE.md flags exactly this change class (pty/terminal edits, dogfooding footguns). If running as a loop agent, skip this story and tell the user it needs an interactive session."
+    },
+    {
+      "id": "US-012",
+      "title": "End-to-end smoke test + xterm.js rendering verification",
+      "description": "As a developer, I want proof the whole v0 flow works and looks right inside Conan's terminal before calling MVP done.",
+      "acceptanceCriteria": [
+        "Scripted smoke test: fresh temp dir -> conan-cli with a stub agent -> menu selection -> handoff spawns the stub with inherited stdio and correct args (runs in npm test)",
+        "Splash and clack menu render correctly inside Conan's xterm.js (no broken unicode symbols, no wrapped figlet) — verify in the Vite-served Conan UI using automate-browser skill, screenshot captured",
+        "Narrow-terminal fallback verified at 50 columns inside xterm.js",
+        "README.md quickstart section written (install, run, what to expect)",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": "Suggested skills: automate-browser (xterm.js visual check). PRD Risks flags clack/figlet rendering in the bundled terminal as a launch risk."
+    }
+  ]
+}
