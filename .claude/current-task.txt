@@ -1,1 +1,1 @@
-conan-cli: v0 planned — prd.json ready, loop not started
+conan-cli: conan method shipped — next: field-test conan-scaffold

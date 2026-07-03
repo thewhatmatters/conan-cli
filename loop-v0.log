@@ -231,3 +231,17 @@ I left the pre-existing uncommitted edits to `CLAUDE.md` and `docs/prd-conan-cli
 prd.json validation: ✅ valid (16 stories, 0 errors, 1 warnings)
   ⚠  story[6] (US-007): looks like UI but has no browser-verify criterion
 ── iteration 5 ──────────────────────────────
+US-016 is done, verified, and committed (`00a4e0d`) — and with it, **all 16 stories in prd.json now pass**; the v0 backlog is complete.
+
+What this iteration shipped:
+
+- **`methods/karpathy/stages/4-environment.md`** — the new stage: after the Stage-3 lock, author `CLAUDE.md` distilled *from* the locked PRD (overview from Problem/Solution, stack + commands from Technical architecture, hard rules and "not now" boundaries from Risks/invariants/Roadmap, with an explicit pointer to `PRD.md` as the build source of truth). The house CLAUDE.md skeleton is embedded so the stage is self-contained; `craft-claude` is referenced only behind "if available"; an existing `CLAUDE.md` is never overwritten — the stage proposes edits the user confirms item by item. The stage is standard but declinable, with a stated exit/resume contract.
+- **`method.json`** gained the stage-4 entry and `outputs: ["PRD.md", "CLAUDE.md"]`; registry tests now pin 4 stages and the new outputs (canonical Karpathy prompts still pinned verbatim on stages 1–3).
+- **`SKILL.md` + skill README** rewritten to orchestrate four stages; the docs-only line now reads "writes PRD.md and CLAUDE.md, nothing else", and the resume check recognizes "locked PRD, no CLAUDE.md → resume at Stage 4".
+- **The audit pass earned its keep:** it caught that `3-verify.md` still declared "the method is done" at Stage 3 — an agent following it verbatim would have skipped Stage 4 entirely. Fixed both the lock step and the exit contract to hand into Stage 4. Post-fix: 0 critical, 0 important findings.
+- **Deployment synced:** package version bumped 0.0.1 → 0.0.2 and the real installer refreshed `~/.claude/skills/karpathy-spec` (re-run after the stage-3 fix so the deployed copy isn't stale) — stamp reads 0.0.2 with all four stage files on disk.
+
+Verification: `npm run typecheck` clean and all 47 tests pass, re-run after every edit including the audit fix.
+
+One item deliberately left for you, per the story's boundary rule: the design canon at `../conan/docs/conan-setup-design.md` (its output-split table) still describes Karpathy as stages 1–3 / PRD.md-only and needs the same stages-1–4 update — this iteration didn't touch `../conan`. It's also flagged in progress.txt.
+✅ all stories pass — done after 5 iteration(s)

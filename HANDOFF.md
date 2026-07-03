@@ -1,95 +1,108 @@
-# Handoff — conan-cli: from recovered design to build-ready v0
+# Handoff — conan-cli: boot manifest + conan method (US-017) shipped
 
-_Updated 2026-07-03 · session refresh checkpoint_
+_Updated 2026-07-03 (night) · session-end checkpoint_
 
 ## Goal
 
-Stand up **conan-cli** — the spec-first setup CLI for Conan (branded menu →
-Karpathy method interview → `PRD.md` → exec into a primed `claude` session) —
-from recovered design context through research, PRD, and a decomposed v0
-backlog, ready for the autonomous build loop.
+conan-cli — the spec-first setup CLI for Conan. v0 was already complete
+(16/16 field-proven). This session added the **boot manifest** (Hermes-style
+info block under the splash) and shipped the **conan method**
+(`conan-scaffold`) — the second of the two v1 methods — after locking its
+redesign with Randy.
 
 ## Current state
 
-All planning artifacts are done and verified; **no product code exists yet**.
+- **17/17 prd.json stories pass.** 56 tests, typecheck clean, `dist/`
+  rebuilt. All work committed on `loop/conan-cli-v0` (see Git state).
+- **Boot manifest** (`src/manifest.ts` + shared `src/color.ts`): dim-label
+  rows under the splash tagline — `methods` (gold names + descriptions from
+  the registry, width-truncated), `skills` (deduped, with the installer's
+  stamp version), `project` (absorbed the old "Detected:" line), `cwd`
+  (home-shortened `~`, left-truncated so the path tail survives). Pure
+  renderer, 8 dedicated tests; registry now loads before the menu in
+  `src/index.ts`.
+- **conan method shipped** (US-017): `methods/conan/` (method.json + 2
+  exit-able stages) and `skills/conan-scaffold/` (SKILL.md + README,
+  mirroring karpathy-spec's architecture: 4-location stage ladder, resume
+  marker `<!-- conan-scaffold: interview-complete, scaffold-pending -->`,
+  self-contained, external skills "if available" only). Zero code changes —
+  registry/menu/manifest/installer picked it up data-driven.
+- **Design canon updated** (`../conan/docs/conan-setup-design.md` §5/§6,
+  dated evolution note) + this repo's CLAUDE.md synced.
+- **Conan observer decisions captured** (not implemented, by user request):
+  `../conan/IDEAS.md` top section "Decided — next build" — (1) Auto context
+  tracking default OFF (`src/terminal/index.ts:537`), (2) both Context-widget
+  refresh controls disabled when no live claude session
+  (`ui/src/components/Widgets.tsx` ~128).
 
-- `CLAUDE.md` — authored (craft-claude), carries the design condensation,
-  locked decisions, doc pointers, and the wire-vault marker block.
-- `docs/prd-conan-cli.md` (+ `.html`) — the v1 PRD (generate-prd), sections
-  all populated, 8 open questions. Includes the "Existing-project behavior"
-  subsection (added post-decompose): Karpathy existing-mode = spec-the-next-
-  change (v0, covered by US-008), the Karpathy 3-layer audit scorecard as
-  the existing-project front door with a remediation chain that absorbs the
-  retrofit (v1), resume detection (v1), and two hard invariants
-  (no-overwrite; never reorganize source files — permanent).
-- `docs/research/research-karpathy-flow-and-cli-presentation.md` (+ `.html`)
-  — 22-source cited research (deep-research): Karpathy method canon +
-  CLI-presentation choices.
-- `prd.json` — 12 dependency-ordered v0 stories (decompose-prd), validated
-  (US-001 scaffold → … → US-012 e2e + xterm.js check). `passes: false` on all.
-- `run-tasks.sh` — runner created from the decompose-prd template, chmod +x,
-  **never run yet**.
-- Vault wired: `<vault>/projects/conan-cli/overview.md` + index + log entry.
-- Memory: `conan-cli-project.md` in the auto-memory dir tracks the project.
+## The conan method redesign (locked 2026-07-03, in-session)
 
-## Next steps
+- **Layer stack, not route buckets.** Kind (web/API/CLI/research/content/
+  other) is a *modifier* — tunes the skills map and whether DESIGN.md is
+  offered now — never a fork.
+- **The differentiator is what the CLAUDE.md is ABOUT:** Karpathy's = the
+  product (distilled from the locked spec); conan's = the operating system
+  (how we work here). Both methods interview; conan's subject is the
+  *environment* (5 areas: what is this / kind / stack+gates / rituals /
+  build style), light and one-pass.
+- **CLAUDE.md-as-OS is behavioral:** sections encode *deferred offers* that
+  fire in future sessions — spec time → karpathy-spec/generate-prd; first UI
+  work → DESIGN.md; session boundaries → /handoff (+ hook-install offer if
+  the user chose "enforced"); knowledge → wire-vault; PRD locked →
+  decompose-prd → prd.json → runner loop. Hub entries carry state
+  ("not yet written" → live pointer, self-maintained).
+- **Docs-only preserved via "docs instruct, session installs":** the method
+  writes no hooks/scripts; the handed-off session installs at the moment of
+  need. This kept the hard v1 boundary intact without weakening enforcement.
+- Grounded in Randy's stated house stack (see memory
+  `randy-house-project-stack`): PRD + DESIGN.md + CLAUDE.md hub + enforced
+  handoff + vault wiring + optional decompose/loop.
 
-1. `git init` + initial commit — the repo isn't under git yet, and the
-   runner's branch convention (`loop/conan-cli-v0`) assumes it.
-2. Start the build loop (`./run-tasks.sh`, or work stories manually) —
-   US-001 is the TypeScript ESM scaffold; its criteria include updating
-   CLAUDE.md's Commands section.
-3. US-009 (skill-invocation spike) is the de-risking story — if picking
-   stories manually, don't defer it past US-008.
+## Other session finds
 
-## Key decisions (and why)
+- **Stale-sidecar gotcha (cost real time):** `npm run tauri:dev` in ../conan
+  does NOT rebuild the gateway sidecar — `src/` changes are invisible until
+  `npm run build:sidecar`. Failure is silent (old behavior, no error). Saved
+  to memory (`conan-sidecar-stale-bundle`); candidate for /curate-knowledge.
+- Menu order changed: registry sorts by name → **conan is first**, Karpathy
+  second. The Karpathy smoke test navigates down one entry.
 
-- **Self-contained executable owning Stage 0, exec `claude` at handoff** —
-  Conan's correlation/hooks see a normal claude process; Conan.app
-  integration = pty swap; standalone later = packaging only. Menu logic
-  never goes in Conan's gateway/UI.
-- **Docs-only v1** — methods write context docs, never project files; keeps
-  conan-cli light, per the design canon.
-- **Data-driven method registry, stages as plain markdown prompts** — both
-  the update path (Karpathy's framing evolves) and the agent-agnostic seam
-  (future Gemini/Grok adapters; user wants Conan eventually agent-agnostic).
-- **@clack/prompts + figlet/gradient-string; no Ink** — research verdict;
-  Ink powers Claude Code itself but is overkill for a menu-shell handoff.
-- **Anti-ceremony is a hard constraint** — Kiro/spec-kit failure modes
-  (problem-size mismatch, review burden) are what the exit-able one-PRD
-  design avoids; Karpathy himself is anti-waterfall.
-- **v0 scope = prd.json** (Karpathy method only); conan method, resumability
-  → v1; npm standalone, stages 4–6, Create-a-Method → later.
+## Next steps (v1 continues)
 
-## Open questions / risks
-
-- The PRD's 7 open questions (skill naming, resumability mechanics,
-  context-passing at handoff, route-pick placement, Conan.app config
-  surface, verbatim Karpathy thread, stage-3 verification UX).
-- Top build risks: skill-invocation reliability at handoff (US-009 spike)
-  and clack/figlet rendering in Conan's xterm.js (US-012).
+1. **Field-test the conan method** — run it in a fresh dir (and once in an
+   existing codebase) like the Karpathy field run; expect tuning stories.
+2. **Spec production deployment** (largest unspecced item): bundle conan-cli
+   into Conan.app + Settings toggle wrapping `CONAN_TERMINAL_CMD`. Feeds the
+   Conan 1.1.x train, along with the two IDEAS.md "Decided — next build"
+   items.
+3. Audit method (Karpathy 3-layer scorecard) + resume detection — designed
+   in the PRD's Existing-project section.
 
 ## Files & commands in play
 
-- Working dir: `~/Development/conan-cli` (session originally launched from
-  `~/Development` — restart claude from conan-cli to load this repo's
-  CLAUDE.md natively).
-- Canon in sibling repo: `../conan/docs/conan-setup-design.md` (+ the seed
-  distillation in `../conan/docs/sources/`).
-- No build/test commands yet — US-001 creates them.
-- Runner: `./run-tasks.sh` (expects `claude -p` via `$AGENT_CMD`).
+- `npm run dev` / `build` / `typecheck` / `test` (56 tests).
+- Manifest: `src/manifest.ts`, `src/color.ts`; tests `test/manifest.test.ts`.
+- conan method: `methods/conan/{method.json,stages/1-interview.md,
+  stages/2-scaffold.md}`; skill `skills/conan-scaffold/`.
+- Try it: `node dist/index.js` in any dir, or Conan dev with
+  `CONAN_TERMINAL_CMD="node <this repo>/dist/index.js" npm run tauri:dev`
+  (rebuild the sidecar first if ../conan `src/` changed).
 
 ## Git state
 
-**Not a git repo yet** — deliberately left; `git init` is next step 1.
-Untracked: everything (CLAUDE.md, docs/, prd.json, run-tasks.sh, HANDOFF.md).
+- **conan-cli:** `loop/conan-cli-v0`, clean after this checkpoint's three
+  commits (manifest → US-017 → handoff). Still NOT merged to `main` — merge
+  when v0+ is blessed.
+- **../conan:** `main`, clean after the docs commit (canon §5/§6 rewrite +
+  IDEAS.md next-build section). `6421661` and later remain unpushed.
 
 ## Don't redo
 
-- Don't copy design docs from `../conan` into this repo — user declined;
-  reference them by path (CLAUDE.md already does).
-- Don't re-run the research or regenerate the PRD — both are current as of
-  today; PRD edits should be incremental.
-- Don't put method/menu logic in Conan's gateway/UI (decision above).
-- The `research-local-claude-design-rival.*` files in `~/Development` are
-  from an older session — not ours, leave them.
+- Don't re-derive the conan method design — it's locked in the canon §5/§6
+  and mirrored in CLAUDE.md here; the "docs instruct, session installs"
+  resolution is deliberate.
+- Don't make external skills required in method stages (locked + tested).
+- Don't hand-install skills to ~/.claude — the stamped installer owns
+  deployment (bump package version to force refresh).
+- Don't debug "dev Conan ignores my gateway change" — run
+  `npm run build:sidecar` (see memory/gotcha above).
