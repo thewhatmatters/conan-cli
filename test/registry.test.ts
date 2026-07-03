@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,6 +75,21 @@ test("shipped methods/karpathy/method.json loads via loadMethod", async () => {
   assert.equal(method.id, "karpathy");
   assert.equal(method.name, "Karpathy");
   assert.equal(method.stages.length, 3);
+});
+
+test("shipped karpathy stage prompts exist, carry the canonical prompts verbatim, and state exit/resume contracts", async () => {
+  const method = await loadMethod(join(repoRoot, "methods", "karpathy"));
+  const canonical = [
+    "interview me to identify the goal of this project",
+    "bias towards smaller and more compartmentalized specs",
+    "make me verify key decisions explicitly to ensure nothing is missed",
+  ];
+  assert.equal(method.stages.length, canonical.length);
+  for (const [i, stage] of method.stages.entries()) {
+    const text = await readFile(join(method.dir, stage.prompt), "utf8");
+    assert.ok(text.includes(canonical[i]!), `${stage.prompt} must include its canonical prompt verbatim`);
+    assert.ok(/## Exit \/ resume contract/.test(text), `${stage.prompt} must state its exit/resume contract`);
+  }
 });
 
 test("loadRegistry loads valid dirs, skips non-method dirs, rejects malformed JSON clearly", async () => {

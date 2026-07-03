@@ -113,7 +113,7 @@
         "Typecheck passes"
       ],
       "priority": 7,
-      "passes": false,
+      "passes": true,
       "notes": "Skill-distribution decision (PRD Technical architecture): customer machines don't have the developer's personal skill library. generate-prd is an optional enhancement only. Canon: docs/research/research-karpathy-flow-and-cli-presentation.md §1; seed distillation in ../conan/docs/sources/."
     },
     {
