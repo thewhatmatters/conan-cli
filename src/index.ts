@@ -1,6 +1,74 @@
 #!/usr/bin/env node
 
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { detect } from "./detect.js";
+import { handoff, type HandoffOptions } from "./handoff.js";
+import { runMenu, type MenuChoice } from "./menu.js";
+import { buildMethodPrompt } from "./prompt.js";
+import { loadRegistry } from "./registry.js";
 import { splash } from "./splash.js";
 
-splash();
-process.exit(0);
+/**
+ * Entry point — Stage 0 end to end: splash → detect → menu → handoff.
+ * Every path ends by becoming a claude session (the exec-claude contract),
+ * and no user action may surface a stack trace: unexpected failures print
+ * one line and still hand off to plain claude.
+ */
+
+// methods/ ships alongside src/ (dev) and dist/ (build) inside the package.
+const METHODS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "methods");
+
+// Test seam: override the spawned executable (stub agents in smoke tests).
+const CLAUDE_COMMAND = process.env["CONAN_CLI_CLAUDE"];
+
+// Once claude owns the terminal, Ctrl-C belongs to it — the parent shares
+// the foreground process group and must not die first. During clack prompts
+// raw mode delivers Ctrl-C as a keystroke (menu resolves it to start-claude),
+// so this only covers the gaps between prompts and the handed-off session.
+process.on("SIGINT", () => {});
+
+function detectionLine(sourceFileCount: number): string {
+  if (sourceFileCount === 0) return "Detected: new project — speccing from scratch.";
+  const files = sourceFileCount === 1 ? "source file" : "source files";
+  return `Detected: existing codebase (${sourceFileCount} ${files}) — methods will adapt.`;
+}
+
+/** Registry or menu failure must never strand the user: fall back to plain claude. */
+async function chooseFromMenu(): Promise<MenuChoice> {
+  try {
+    const methods = await loadRegistry(METHODS_DIR);
+    return await runMenu(methods);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.error(`conan-cli: ${detail}`);
+    console.error("Starting plain claude instead.");
+    return { kind: "start-claude" };
+  }
+}
+
+async function main(): Promise<never> {
+  const cwd = process.cwd();
+  splash();
+  const detection = await detect(cwd);
+  console.log(`  ${detectionLine(detection.sourceFileCount)}\n`);
+
+  const choice = await chooseFromMenu();
+  const options: HandoffOptions = { cwd };
+  if (CLAUDE_COMMAND !== undefined) options.command = CLAUDE_COMMAND;
+  if (choice.kind === "method") {
+    options.initialPrompt = buildMethodPrompt(choice.method, detection);
+  }
+  return handoff(options);
+}
+
+try {
+  await main();
+} catch (error) {
+  const detail = error instanceof Error ? error.message : String(error);
+  console.error(`conan-cli: unexpected error: ${detail}`);
+  const fallback: HandoffOptions = { cwd: process.cwd() };
+  if (CLAUDE_COMMAND !== undefined) fallback.command = CLAUDE_COMMAND;
+  await handoff(fallback);
+}
