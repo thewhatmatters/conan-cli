@@ -1,108 +1,97 @@
-# Handoff — conan-cli: boot manifest + conan method (US-017) shipped
+# Handoff — conan-cli SHIPPED: Conan 1.2.0 bundles it, repo public
 
-_Updated 2026-07-03 (night) · session-end checkpoint_
+_Updated 2026-07-03 (late night) · session-end checkpoint_
 
 ## Goal
 
-conan-cli — the spec-first setup CLI for Conan. v0 was already complete
-(16/16 field-proven). This session added the **boot manifest** (Hermes-style
-info block under the splash) and shipped the **conan method**
-(`conan-scaffold`) — the second of the two v1 methods — after locking its
-redesign with Randy.
+conan-cli — the spec-first setup CLI for Conan. **Production milestone
+reached this session:** Conan 1.2.0 is released with conan-cli bundled
+inside — new terminals in the observer open the setup menu. The repo is
+now public at https://github.com/thewhatmatters/conan-cli.
 
 ## Current state
 
-- **17/17 prd.json stories pass.** 56 tests, typecheck clean, `dist/`
-  rebuilt. All work committed on `loop/conan-cli-v0` (see Git state).
-- **Boot manifest** (`src/manifest.ts` + shared `src/color.ts`): dim-label
-  rows under the splash tagline — `methods` (gold names + descriptions from
-  the registry, width-truncated), `skills` (deduped, with the installer's
-  stamp version), `project` (absorbed the old "Detected:" line), `cwd`
-  (home-shortened `~`, left-truncated so the path tail survives). Pure
-  renderer, 8 dedicated tests; registry now loads before the menu in
-  `src/index.ts`.
-- **conan method shipped** (US-017): `methods/conan/` (method.json + 2
-  exit-able stages) and `skills/conan-scaffold/` (SKILL.md + README,
-  mirroring karpathy-spec's architecture: 4-location stage ladder, resume
-  marker `<!-- conan-scaffold: interview-complete, scaffold-pending -->`,
-  self-contained, external skills "if available" only). Zero code changes —
-  registry/menu/manifest/installer picked it up data-driven.
-- **Design canon updated** (`../conan/docs/conan-setup-design.md` §5/§6,
-  dated evolution note) + this repo's CLAUDE.md synced.
-- **Conan observer decisions captured** (not implemented, by user request):
-  `../conan/IDEAS.md` top section "Decided — next build" — (1) Auto context
-  tracking default OFF (`src/terminal/index.ts:537`), (2) both Context-widget
-  refresh controls disabled when no live claude session
-  (`ui/src/components/Widgets.tsx` ~128).
+- **Conan 1.2.0 published** (2026-07-03):
+  https://github.com/thewhatmatters/conan/releases/tag/v1.2.0 — signed,
+  notarized, stapled, Gatekeeper-verified; `latest.json` serves 1.2.0 so
+  installed clients auto-update. conan repo `main` pushed (`b4695a2`),
+  tag `v1.2.0`.
+- **What 1.2.0 ships:** conan-cli 0.1.0 bundled at `runtime/conan-cli/`
+  (1.3 MB; figlet pruned to 3 splash fonts, prod-dep closure copied by
+  `scripts/build-sidecar.mjs`); terminal seam `?setup=1` per-connection
+  (Settings ▸ Terminal "Conan Setup on launch" toggle, default ON,
+  persisted in the appearance store, read at connect time);
+  `CONAN_TERMINAL_CMD` env stays the always-wins dev override; auto
+  context tracking now OPT-IN (`CONAN_CONTEXT_AUTOREFRESH=1` or the UI
+  toggle); Context-widget Auto + ↻ controls gated on a live pty; 1.2.0
+  What's New entry.
+- **Verified end-to-end** before release: booted the built sidecar
+  gateway, attached a real terminal WebSocket with `setup=1`, saw
+  splash → manifest → method menu (script pattern in the session; the
+  gateway needs CONAN_PORT/CONAN_AUTH_TOKEN/CONAN_DATA_DIR env).
+- **conan-cli repo is on GitHub**: public, `main` = default branch,
+  fast-forwarded to `d55d748` (17/17 stories; v0 + boot manifest + conan
+  method + 0.1.0). `loop/conan-cli-v0` pushed, even with main. Both
+  repos clean.
 
-## The conan method redesign (locked 2026-07-03, in-session)
+## Explicitly deferred / skipped (user calls)
 
-- **Layer stack, not route buckets.** Kind (web/API/CLI/research/content/
-  other) is a *modifier* — tunes the skills map and whether DESIGN.md is
-  offered now — never a fork.
-- **The differentiator is what the CLAUDE.md is ABOUT:** Karpathy's = the
-  product (distilled from the locked spec); conan's = the operating system
-  (how we work here). Both methods interview; conan's subject is the
-  *environment* (5 areas: what is this / kind / stack+gates / rituals /
-  build style), light and one-pass.
-- **CLAUDE.md-as-OS is behavioral:** sections encode *deferred offers* that
-  fire in future sessions — spec time → karpathy-spec/generate-prd; first UI
-  work → DESIGN.md; session boundaries → /handoff (+ hook-install offer if
-  the user chose "enforced"); knowledge → wire-vault; PRD locked →
-  decompose-prd → prd.json → runner loop. Hub entries carry state
-  ("not yet written" → live pointer, self-maintained).
-- **Docs-only preserved via "docs instruct, session installs":** the method
-  writes no hooks/scripts; the handed-off session installs at the moment of
-  need. This kept the hard v1 boundary intact without weakening enforcement.
-- Grounded in Randy's stated house stack (see memory
-  `randy-house-project-stack`): PRD + DESIGN.md + CLAUDE.md hub + enforced
-  handoff + vault wiring + optional decompose/loop.
+- **Announcements skipped** (user, this session): neither 1.1.0 nor
+  1.2.0 has had `announce-conan-release` run (marketing changelog +
+  buyer-email draft). The in-app What's New DID ship. When asked later,
+  a combined 1.1.0+1.2.0 pass is the move.
+- conan-cli standalone distribution (npm bin) still deferred — the repo
+  being public is a prerequisite now satisfied.
 
-## Other session finds
+## Next steps
 
-- **Stale-sidecar gotcha (cost real time):** `npm run tauri:dev` in ../conan
-  does NOT rebuild the gateway sidecar — `src/` changes are invisible until
-  `npm run build:sidecar`. Failure is silent (old behavior, no error). Saved
-  to memory (`conan-sidecar-stale-bundle`); candidate for /curate-knowledge.
-- Menu order changed: registry sorts by name → **conan is first**, Karpathy
-  second. The Karpathy smoke test navigates down one entry.
+1. **Field-test the conan method** (`conan-scaffold`) — first real run,
+   ideally inside updated Conan 1.2.0 (Setup is one keystroke away in
+   any new terminal). Expect tuning stories like Karpathy's US-013–016.
+2. **Watch 1.2.0 in the wild** — Setup defaults ON for every updated
+   user; the escape-hatch contract is now carrying real weight. Any
+   friction reports → prd.json stories.
+3. Audit method + resume detection (PRD's Existing-project section) —
+   still the next unspecced build item.
 
-## Next steps (v1 continues)
+## Key decisions this session (beyond what canon/CLAUDE.md record)
 
-1. **Field-test the conan method** — run it in a fresh dir (and once in an
-   existing codebase) like the Karpathy field run; expect tuning stories.
-2. **Spec production deployment** (largest unspecced item): bundle conan-cli
-   into Conan.app + Settings toggle wrapping `CONAN_TERMINAL_CMD`. Feeds the
-   Conan 1.1.x train, along with the two IDEAS.md "Decided — next build"
-   items.
-3. Audit method (Karpathy 3-layer scorecard) + resume detection — designed
-   in the PRD's Existing-project section.
+- **Setup defaults ON in 1.2.0** — the design canon's auto-run intent
+  applied to the shipped toggle; the one-keystroke escape hatch is the
+  guardrail.
+- **Toggle persistence is UI-side** (appearance store/localStorage,
+  param per WS connect) — no gateway KV, matching the useAppearance
+  precedent; reconnects re-attach so the param only affects fresh spawns.
+- **Bundling is copy-not-esbuild** for conan-cli: figlet resolves .flf
+  fonts from disk and the installer copies skills/ from the package root
+  — inlining breaks both. Prune: fonts to 3 + drop importable-fonts/
+  (12 MB browser mirror).
+- conan repo Cargo.toml version is stale (1.0.0) by precedent —
+  tauri.conf.json is the version of record.
 
 ## Files & commands in play
 
-- `npm run dev` / `build` / `typecheck` / `test` (56 tests).
-- Manifest: `src/manifest.ts`, `src/color.ts`; tests `test/manifest.test.ts`.
-- conan method: `methods/conan/{method.json,stages/1-interview.md,
-  stages/2-scaffold.md}`; skill `skills/conan-scaffold/`.
-- Try it: `node dist/index.js` in any dir, or Conan dev with
-  `CONAN_TERMINAL_CMD="node <this repo>/dist/index.js" npm run tauri:dev`
-  (rebuild the sidecar first if ../conan `src/` changed).
+- conan: `scripts/build-sidecar.mjs` (conan-cli bundling step),
+  `src/terminal/index.ts` (SETUP_CLI resolution + resolveCommand),
+  `ui/src/hooks/useAppearance.ts` (+ getAppearance snapshot),
+  `ui/src/components/{Terminal,SettingsView,Widgets}.tsx`,
+  `ui/src/data/whatsNew.ts`. Release: `npm run release` then the printed
+  `gh release create` block (script never auto-publishes).
+- conan-cli: unchanged since `d55d748`; `npm run dev/build/typecheck/test`
+  (56 tests).
 
 ## Git state
 
-- **conan-cli:** `loop/conan-cli-v0`, clean after this checkpoint's three
-  commits (manifest → US-017 → handoff). Still NOT merged to `main` — merge
-  when v0+ is blessed.
-- **../conan:** `main`, clean after the docs commit (canon §5/§6 rewrite +
-  IDEAS.md next-build section). `6421661` and later remain unpushed.
+- **conan-cli:** `loop/conan-cli-v0` (= `main` = `origin/main`,
+  `d55d748`), clean. Remote: github.com/thewhatmatters/conan-cli.
+- **conan:** `main` (`b4695a2`, pushed, tagged v1.2.0), clean.
 
 ## Don't redo
 
-- Don't re-derive the conan method design — it's locked in the canon §5/§6
-  and mirrored in CLAUDE.md here; the "docs instruct, session installs"
-  resolution is deliberate.
-- Don't make external skills required in method stages (locked + tested).
-- Don't hand-install skills to ~/.claude — the stamped installer owns
-  deployment (bump package version to force refresh).
-- Don't debug "dev Conan ignores my gateway change" — run
-  `npm run build:sidecar` (see memory/gotcha above).
+- Don't re-verify the 1.2.0 pipeline — release exit 0, spctl passed,
+  updater manifest + stable DMG endpoints checked live.
+- Don't run `announce-conan-release` unprompted — explicitly skipped.
+- Don't debug "dev Conan ignores gateway changes" — `npm run
+  build:sidecar` first (memory: conan-sidecar-stale-bundle).
+- Don't put menu/method logic in Conan's gateway/UI (locked); external
+  skills stay optional-only in method stages (locked + tested).

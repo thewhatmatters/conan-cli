@@ -1,1 +1,1 @@
-conan-cli: conan method shipped — next: field-test conan-scaffold
+conan-cli shipped in Conan 1.2.0 — next: field-test conan method
