@@ -39,8 +39,10 @@ artifact; re-running the method resumes where you left off.
 ## What it needs
 
 - Claude Code, with this skill visible to the session.
-- The stage prompt files shipped alongside it in
-  `methods/karpathy/stages/` (conan-cli ships both together).
+- The stage prompt files: in a conan-cli-installed copy they live in
+  `stages/` inside this skill directory (the installer makes the skill
+  self-contained); in the conan-cli repo they live beside the skill in
+  `methods/karpathy/stages/`.
 - No API keys, no network beyond Claude itself, no other skills installed.
 
 ## How it works

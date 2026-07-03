@@ -81,7 +81,7 @@
       ],
       "priority": 5,
       "passes": true,
-      "notes": "Precedent: oh-my-logo / gradient-figlet (see docs/research report §4)."
+      "notes": "Precedent: oh-my-logo / gradient-figlet (see docs/research report \u00a74)."
     },
     {
       "id": "US-006",
@@ -108,13 +108,13 @@
         "methods/karpathy/stages/3-verify.md: surface every assumption and key decision as an explicit list the user confirms item by item before the spec locks",
         "Each stage file states its exit/resume contract (the user can stop after any stage with a usable artifact)",
         "methods/karpathy/method.json references the three stage files and validates against the US-002 loader",
-        "Stage prompts include the three canonical Karpathy prompts verbatim from the research report §1 table",
-        "Self-contained: no stage prompt REQUIRES a skill that conan-cli does not ship — external skills (e.g. generate-prd) may only be referenced as optional enhancements guarded by 'if available'",
+        "Stage prompts include the three canonical Karpathy prompts verbatim from the research report \u00a71 table",
+        "Self-contained: no stage prompt REQUIRES a skill that conan-cli does not ship \u2014 external skills (e.g. generate-prd) may only be referenced as optional enhancements guarded by 'if available'",
         "Typecheck passes"
       ],
       "priority": 7,
       "passes": true,
-      "notes": "Skill-distribution decision (PRD Technical architecture): customer machines don't have the developer's personal skill library. generate-prd is an optional enhancement only. Canon: docs/research/research-karpathy-flow-and-cli-presentation.md §1; seed distillation in ../conan/docs/sources/."
+      "notes": "Skill-distribution decision (PRD Technical architecture): customer machines don't have the developer's personal skill library. generate-prd is an optional enhancement only. Canon: docs/research/research-karpathy-flow-and-cli-presentation.md \u00a71; seed distillation in ../conan/docs/sources/."
     },
     {
       "id": "US-008",
@@ -124,13 +124,13 @@
         "skills/karpathy-spec/SKILL.md with valid frontmatter (name, description with trigger phrases) orchestrating the three stages from methods/karpathy/stages/ in order",
         "Skill accepts the detection context {projectState, cwd, sourceFileCount} and adapts stage 1 ('spec from scratch' vs 'populate from code')",
         "Skill ends at a reviewed PRD.md in the target directory and tells the user the next step (decomposing into tasks) without running it",
-        "Self-contained: the skill works on a machine with NO personal/global skills installed — everything it needs is embedded in it or shipped in methods/karpathy/",
+        "Self-contained: the skill works on a machine with NO personal/global skills installed \u2014 everything it needs is embedded in it or shipped in methods/karpathy/",
         "Audit with audit-skill reports no high-severity findings",
         "Typecheck passes"
       ],
       "priority": 8,
       "passes": true,
-      "notes": "Suggested skills: audit-skill (verification), generate-skill (reference for structure). Skill name 'karpathy-spec' is provisional per PRD open questions — record the final name in CLAUDE.md."
+      "notes": "Suggested skills: audit-skill (verification), generate-skill (reference for structure). Skill name 'karpathy-spec' is provisional per PRD open questions \u2014 record the final name in CLAUDE.md."
     },
     {
       "id": "US-009",
@@ -168,16 +168,16 @@
       "title": "Conan.app pty swap integration",
       "description": "As a Conan user, I want opening Conan to greet me with the setup menu instead of a bare claude prompt.",
       "acceptanceCriteria": [
-        "../conan terminal layer (src/terminal/index.ts) supports launching conan-cli instead of bare claude, gated by a config surface (env var or settings value — decide and document)",
+        "../conan terminal layer (src/terminal/index.ts) supports launching conan-cli instead of bare claude, gated by a config surface (env var or settings value \u2014 decide and document)",
         "Default behavior without the config remains bare claude (no regression for existing users)",
-        "With the swap active, the handed-off claude session is still correlated and observed (session appears in Conan's HUD; hook events flow) — verify in browser using automate-browser skill",
-        "Menu logic remains entirely in conan-cli — no menu strings or flow code land in Conan's gateway/UI",
+        "With the swap active, the handed-off claude session is still correlated and observed (session appears in Conan's HUD; hook events flow) \u2014 verify in browser using automate-browser skill",
+        "Menu logic remains entirely in conan-cli \u2014 no menu strings or flow code land in Conan's gateway/UI",
         "Conan repo typecheck passes (npm run typecheck in ../conan)",
         "Typecheck passes"
       ],
       "priority": 11,
       "passes": true,
-      "notes": "DONE INTERACTIVELY 2026-07-03. Config surface decided: CONAN_TERMINAL_CMD (what the claude-mode pty launches; defaults to CONAN_CLAUDE_BIN -> bare claude). Deliberately separate from CONAN_CLAUDE_BIN because the /usage throwaway probe spawns CLAUDE_BIN expecting the bare claude TUI — sharing the var broke the probe (verified, then fixed). Verified via automate-browser on an isolated rig (gateway :3799 CONAN_DATA_DIR sandboxed, vite :5199 via CONAN_UI_PORT + CONAN_ALLOWED_ORIGINS): splash+menu render in xterm.js; 'Start Claude instead' boots claude; session correlated in HUD (model chip + context gauge live). ../conan typecheck passes; change uncommitted in ../conan pending user's commit."
+      "notes": "DONE INTERACTIVELY 2026-07-03. Config surface decided: CONAN_TERMINAL_CMD (what the claude-mode pty launches; defaults to CONAN_CLAUDE_BIN -> bare claude). Deliberately separate from CONAN_CLAUDE_BIN because the /usage throwaway probe spawns CLAUDE_BIN expecting the bare claude TUI \u2014 sharing the var broke the probe (verified, then fixed). Verified via automate-browser on an isolated rig (gateway :3799 CONAN_DATA_DIR sandboxed, vite :5199 via CONAN_UI_PORT + CONAN_ALLOWED_ORIGINS): splash+menu render in xterm.js; 'Start Claude instead' boots claude; session correlated in HUD (model chip + context gauge live). ../conan typecheck passes; change uncommitted in ../conan pending user's commit."
     },
     {
       "id": "US-012",
@@ -185,7 +185,7 @@
       "description": "As a developer, I want proof the whole v0 flow works and looks right inside Conan's terminal before calling MVP done.",
       "acceptanceCriteria": [
         "Scripted smoke test: fresh temp dir -> conan-cli with a stub agent -> menu selection -> handoff spawns the stub with inherited stdio and correct args (runs in npm test)",
-        "Splash and clack menu render correctly inside Conan's xterm.js (no broken unicode symbols, no wrapped figlet) — verify in the Vite-served Conan UI using automate-browser skill, screenshot captured",
+        "Splash and clack menu render correctly inside Conan's xterm.js (no broken unicode symbols, no wrapped figlet) \u2014 verify in the Vite-served Conan UI using automate-browser skill, screenshot captured",
         "Narrow-terminal fallback verified at 50 columns inside xterm.js",
         "README.md quickstart section written (install, run, what to expect)",
         "Typecheck passes",
@@ -193,7 +193,7 @@
       ],
       "priority": 12,
       "passes": true,
-      "notes": "Suggested skills: automate-browser (xterm.js visual check). PRD Risks flags clack/figlet rendering in the bundled terminal as a launch risk. Test rig from US-011 may still be running: gateway :3799 (CONAN_TERMINAL_CMD wired to dist/index.js, CONAN_ALLOWED_ORIGINS set), vite :5199 — reuse it (browse http://localhost:5199, dismiss the What's New + Welcome modals first). Known US-011 observations to check: the ⚔ glyph renders as × in xterm.js (pick a glyph with reliable fallback or accept), and zsh shell-integration noise above the splash is pre-existing Conan behavior, not conan-cli's."
+      "notes": "Suggested skills: automate-browser (xterm.js visual check). PRD Risks flags clack/figlet rendering in the bundled terminal as a launch risk. Test rig from US-011 may still be running: gateway :3799 (CONAN_TERMINAL_CMD wired to dist/index.js, CONAN_ALLOWED_ORIGINS set), vite :5199 \u2014 reuse it (browse http://localhost:5199, dismiss the What's New + Welcome modals first). Known US-011 observations to check: the \u2694 glyph renders as \u00d7 in xterm.js (pick a glyph with reliable fallback or accept), and zsh shell-integration noise above the splash is pre-existing Conan behavior, not conan-cli's."
     },
     {
       "id": "US-013",
@@ -201,7 +201,7 @@
       "description": "As a user in a fresh directory, I want the chosen method's skill to actually be available in the handed-off claude session, so the interview starts instead of 'Unknown skill'.",
       "acceptanceCriteria": [
         "src/install.ts: ensureSkillInstalled(method) copies the bundled skill (including the method's stage prompt files, so the deployed skill is fully self-contained) into ~/.claude/skills/<skill> when it is missing or carries an older conan-cli version stamp",
-        "The installed copy carries a version/provenance stamp (e.g. a managed-by-conan-cli marker with the package version); an existing skill dir WITHOUT our stamp is never touched — warn and continue with a one-line notice instead",
+        "The installed copy carries a version/provenance stamp (e.g. a managed-by-conan-cli marker with the package version); an existing skill dir WITHOUT our stamp is never touched \u2014 warn and continue with a one-line notice instead",
         "Dispatch path calls ensureSkillInstalled before spawning claude for a method; 'Start Claude instead' installs nothing",
         "Unit tests: fresh install, up-to-date no-op, stale-version refresh, unmanaged-dir refusal (use a temp HOME or an env override for the skills dir)",
         "Real e2e reproducing the field failure: fresh empty dir with NO pre-seeded .claude, dispatch Karpathy, session reaches the Stage-1 interview (transcript evidence in the loop log)",
@@ -210,8 +210,8 @@
         "Tests pass"
       ],
       "priority": 13,
-      "passes": false,
-      "notes": "Field bug found by the user 2026-07-03: handoff prompt fired correctly but claude reported 'Unknown skill: karpathy-spec' — the US-009 spike pre-copied the skill into its scratch dirs, so deployment was never exercised. The PRD's skill-distribution decision says conan-cli ships and installs its own skills; this story is that install. NOTE: an interim hand-seeded copy exists at ~/.claude/skills/karpathy-spec + ~/.claude/methods/karpathy/stages (2026-07-03, no provenance stamp) — the installer should REPLACE it and stamp it, this one copy is known-replaceable despite the unmanaged-dir refusal rule."
+      "passes": true,
+      "notes": "Field bug found by the user 2026-07-03: handoff prompt fired correctly but claude reported 'Unknown skill: karpathy-spec' \u2014 the US-009 spike pre-copied the skill into its scratch dirs, so deployment was never exercised. The PRD's skill-distribution decision says conan-cli ships and installs its own skills; this story is that install. NOTE: an interim hand-seeded copy exists at ~/.claude/skills/karpathy-spec + ~/.claude/methods/karpathy/stages (2026-07-03, no provenance stamp) \u2014 the installer should REPLACE it and stamp it, this one copy is known-replaceable despite the unmanaged-dir refusal rule."
     },
     {
       "id": "US-014",
@@ -219,7 +219,7 @@
       "description": "As a user who double-taps Ctrl-C, I want the second Ctrl-C to die harmlessly instead of blowing through the menu AND the just-booting claude, dumping me in a bare shell.",
       "acceptanceCriteria": [
         "After a menu cancel (isCancel) resolves to start-claude, conan-cli waits ~400ms draining/discarding pending stdin input before spawning claude (SIGINT already no-ops per US-010, so a rapid second Ctrl-C lands in the gap and is discarded)",
-        "The drain applies only to the cancel path — an explicit 'Start Claude instead' selection spawns immediately with no perceptible delay",
+        "The drain applies only to the cancel path \u2014 an explicit 'Start Claude instead' selection spawns immediately with no perceptible delay",
         "Unit or pty test: menu cancel followed within 200ms by a second Ctrl-C still results in claude spawning (stub agent receives no interrupt, spawn args intact)",
         "No change to the one-keystroke escape contract (explicit menu entry unaffected)",
         "Typecheck passes",
@@ -227,7 +227,45 @@
       ],
       "priority": 14,
       "passes": false,
-      "notes": "Field papercut found by the user 2026-07-03: Ctrl-C x2 in Conan = menu cancel -> claude boots -> second Ctrl-C exits claude -> Conan's pty fallback drops to bare zsh ('got out of the ui'). Each layer is by-design; the composition is the bug. Fix is contained in conan-cli's cancel path — do NOT touch Conan's shell fallback."
+      "notes": "Field papercut found by the user 2026-07-03: Ctrl-C x2 in Conan = menu cancel -> claude boots -> second Ctrl-C exits claude -> Conan's pty fallback drops to bare zsh ('got out of the ui'). Each layer is by-design; the composition is the bug. Fix is contained in conan-cli's cancel path \u2014 do NOT touch Conan's shell fallback."
+    },
+    {
+      "id": "US-015",
+      "title": "3D gradient splash (Hermes-grade wordmark)",
+      "description": "As a user, I want the CONAN wordmark to look like a crafted 3D banner \u2014 solid block letters with a vertical color ramp and shadow depth \u2014 not skeletal line art.",
+      "acceptanceCriteria": [
+        "Splash renders the wordmark in a solid-block figlet font with built-in shadow characters (prefer 'ANSI Shadow'; fall back to 'Block'/'Colossal' if unavailable in the figlet npm fonts)",
+        "Vertical gradient: each output line colored a single interpolated truecolor step down a cream->gold->amber->umber ramp (e.g. #F7E7C3 -> #FFC24B -> #E67E22 -> #7C3F00), light at top",
+        "Depth: block faces get the ramp; the font's shadow/box-drawing characters get a distinctly darker shade (deep brown), producing the bevel/drop-shadow read",
+        "Truecolor only when COLORTERM indicates support; graceful 256-color approximation otherwise; existing NO_COLOR, non-TTY, and <60-col fallbacks from US-005 remain intact and tested",
+        "Diamond tagline and detection line unchanged",
+        "Verified in Conan's xterm.js at full width and 50 cols via automate-browser (reuse the :3799/:5199 rig if still up), screenshots in docs/verification/",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": "Reference: the HERMES-AGENT banner aesthetic (solid pixel letters, vertical cream->umber ramp, dark shadow layer). The 'sadge' factor in the US-005 splash is figlet Standard (line font) + horizontal gradient. Future polish idea (NOT this story): chafa-style image->ANSI render of the Conan app icon as a static embedded asset beside the wordmark."
+    },
+    {
+      "id": "US-016",
+      "title": "Karpathy Stage 4: CLAUDE.md from the locked PRD",
+      "description": "As a user finishing the Karpathy interview, I want the method to also author a CLAUDE.md distilled from my just-verified PRD, so the handed-off workspace is primed for every future session.",
+      "acceptanceCriteria": [
+        "methods/karpathy/stages/4-environment.md: after the Stage-3 lock, author CLAUDE.md FROM the locked PRD.md \u2014 project overview (from problem/solution), stack + commands (from technical_architecture), hard rules and boundaries (from risks/invariants/roadmap), and an explicit reference to PRD.md as the build source of truth",
+        "The stage prompt EMBEDS a house CLAUDE.md skeleton (overview/stack/architecture/commands/rules/gotchas, ~200-line soft target) so it is fully self-contained; craft-claude is referenced only behind an 'if available' guard, never required",
+        "Never overwrites an existing CLAUDE.md \u2014 if one exists, propose additions/updates and apply only what the user confirms",
+        "Stage is standard but exit-able like all stages (user can decline; PRD.md alone remains a valid method outcome); exit/resume contract stated in the file",
+        "methods/karpathy/method.json adds the stage-4 entry and outputs becomes [\"PRD.md\", \"CLAUDE.md\"]; validates against the registry loader; registry tests updated to pin 4 stages",
+        "skills/karpathy-spec/SKILL.md updated to orchestrate Stage 4 and its docs-only line now reads 'writes PRD.md and CLAUDE.md, nothing else'; audit-skill reports no high-severity findings",
+        "Sync deployment: if the US-013 installer landed, bump its version stamp so deployed copies pick up Stage 4; otherwise refresh the hand-seeded ~/.claude copies (skill + stages)",
+        "Do NOT edit ../conan in this story \u2014 but note in progress.txt that the design canon (../conan/docs/conan-setup-design.md output-split table) needs the same update, pending the user",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": "User decision 2026-07-03 after completing the first real interview: CLAUDE.md is a best practice and belongs in the Karpathy method at PRD-creation time. Key quality argument: a CLAUDE.md authored from a just-verified spec beats one from a cold interview. PRD Solution bullet + project CLAUDE.md method table already updated to stages 1-4."
     }
   ]
 }

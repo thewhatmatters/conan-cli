@@ -54,12 +54,15 @@ at length to the user.
 2. **Locate the stage files.** Resolve the first of these that exists:
    1. a `methods/karpathy/stages/` path given explicitly in the invoking
       prompt;
-   2. `../../methods/karpathy/stages/` relative to this SKILL.md (the
-      layout conan-cli ships — skill and method travel together);
-   3. `methods/karpathy/stages/` under the current working directory.
+   2. `stages/` directly beside this SKILL.md (the deployed layout —
+      conan-cli's installer copies the stage files into the skill
+      directory so the installed skill is fully self-contained);
+   3. `../../methods/karpathy/stages/` relative to this SKILL.md (the
+      repo layout — skill and method travel together);
+   4. `methods/karpathy/stages/` under the current working directory.
 
    The directory must contain `1-goal.md`, `2-spec.md`, `3-verify.md`. If
-   none of the three locations resolve, say the conan-cli install looks
+   none of the four locations resolve, say the conan-cli install looks
    incomplete, ask the user where conan-cli lives, and try
    `<that path>/methods/karpathy/stages/`. Do not improvise the stages from
    memory — the files are the method.

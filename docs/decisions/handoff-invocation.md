@@ -1,6 +1,7 @@
 # Decision — skill invocation + context passing at handoff
 
-_Decided 2026-07-03 · US-009 spike · status: decided for v0_
+_Decided 2026-07-03 · US-009 spike · status: decided for v0 · install
+mechanism added 2026-07-03 (US-013)_
 
 ## Decision
 
@@ -70,12 +71,45 @@ deterministic skill dispatch that bypasses model routing entirely. Costs:
 only works embedded (not standalone), and couples Conan to the skill name.
 Not needed on current evidence; documented so the escape hatch is known.
 
+## Install mechanism (US-013, decided 2026-07-03)
+
+The US-009 trials pre-copied the skill into their scratch dirs, so skill
+*deployment* was never exercised — and the first field run failed with
+`Unknown skill: karpathy-spec`. The prompt can only trigger a skill the
+session can discover; conan-cli must therefore install it before spawning
+claude.
+
+**Mechanism:** on method dispatch (and only then — "Start Claude instead"
+installs nothing), `src/install.ts` `ensureSkillInstalled(method)` copies
+the bundled skill into the user scope at `~/.claude/skills/<skill>`
+(overridable via `CONAN_CLI_SKILLS_DIR`, which tests use):
+
+- **Self-contained copy.** The method's stage prompt files are copied into
+  the skill directory (`stages/` beside SKILL.md); SKILL.md resolves that
+  deployed layout first. No `~/.claude/methods/` footprint, nothing in the
+  target project.
+- **Provenance stamp.** Every copy we write carries `.conan-cli.json`
+  (`{managedBy: "conan-cli", version}`). Refresh happens only when the
+  stamp is older than the running conan-cli; same-or-newer is a no-op.
+- **Unmanaged dirs are never touched.** An existing skill dir without our
+  stamp belongs to the user: one-line notice, then continue to the handoff.
+- **Crash-safe swap.** The copy is staged beside the target and renamed
+  into place, so an interrupted install can't leave a stamp-less half-copy
+  that the unmanaged rule would then protect forever.
+- **Never blocks the handoff.** Any install failure is one line + continue;
+  a session without the skill can still be steered by hand.
+
+E2E evidence (2026-07-03): fresh empty dir with no pre-seeded `.claude` →
+dispatch installs a stamped copy → headless `claude -p` with the production
+prompt invoked the skill, read `~/.claude/skills/karpathy-spec/stages/
+1-goal.md`, and opened the Stage-1 interview.
+
 ## Caveats / bounds of the evidence
 
 - Trials ran headless (`claude -p`); production hands off an *interactive*
   session with inherited stdio. The measured behavior — the model's response
   to the initial prompt — is the same surface in both modes.
-- Trials used the project-local `.claude/skills/` + `.claude/methods/`
-  layout to make the skill discoverable. *Where* the skill is installed on a
-  customer machine is a distribution question (deliberately deferred), and is
-  orthogonal to how it's invoked.
+- The US-009 trials used the project-local `.claude/skills/` +
+  `.claude/methods/` layout to make the skill discoverable. That layout is
+  superseded by the US-013 install mechanism above (user-scope,
+  self-contained, stamped).

@@ -5,9 +5,10 @@ import { fileURLToPath } from "node:url";
 
 import { detect } from "./detect.js";
 import { handoff, type HandoffOptions } from "./handoff.js";
+import { ensureSkillInstalled } from "./install.js";
 import { runMenu, type MenuChoice } from "./menu.js";
 import { buildMethodPrompt } from "./prompt.js";
-import { loadRegistry } from "./registry.js";
+import { loadRegistry, type Method } from "./registry.js";
 import { splash } from "./splash.js";
 
 /**
@@ -48,6 +49,37 @@ async function chooseFromMenu(): Promise<MenuChoice> {
   }
 }
 
+/**
+ * Make the method's skill available to the handed-off session. Reports in
+ * one line and never blocks the handoff — a session without the skill can
+ * still be steered by hand, a stranded user cannot.
+ */
+async function installMethodSkill(method: Method): Promise<void> {
+  const result = await ensureSkillInstalled(method);
+  switch (result.status) {
+    case "installed":
+      console.log(`  Installed the ${method.skill} skill (v${result.version}).\n`);
+      break;
+    case "refreshed":
+      console.log(
+        `  Updated the ${method.skill} skill (v${result.previousVersion} → v${result.version}).\n`,
+      );
+      break;
+    case "skipped-unmanaged":
+      console.error(
+        `conan-cli: ${result.skillDir} exists but is not managed by conan-cli — leaving it untouched.`,
+      );
+      break;
+    case "error":
+      console.error(
+        `conan-cli: could not install the ${method.skill} skill (${result.detail}) — continuing.`,
+      );
+      break;
+    case "up-to-date":
+      break;
+  }
+}
+
 async function main(): Promise<never> {
   const cwd = process.cwd();
   splash();
@@ -58,6 +90,7 @@ async function main(): Promise<never> {
   const options: HandoffOptions = { cwd };
   if (CLAUDE_COMMAND !== undefined) options.command = CLAUDE_COMMAND;
   if (choice.kind === "method") {
+    await installMethodSkill(choice.method);
     options.initialPrompt = buildMethodPrompt(choice.method, detection);
   }
   return handoff(options);

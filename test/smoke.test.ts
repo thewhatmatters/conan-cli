@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { chmod, mkdtemp, readFile, realpath, rm } from "node:fs/promises";
+import { chmod, mkdtemp, readdir, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -80,6 +80,8 @@ interface SmokeRun {
   run: PtyRun;
   report: Record<string, string>;
   projectDir: string;
+  /** Contents of the scratch skills dir after the run (never the real ~/.claude). */
+  installedSkills: string[];
 }
 
 async function smokeRun(steps: PtyStep[]): Promise<SmokeRun> {
@@ -87,10 +89,15 @@ async function smokeRun(steps: PtyStep[]): Promise<SmokeRun> {
   const projectDir = await realpath(await mkdtemp(join(tmpdir(), "conan-smoke-")));
   const scratch = await mkdtemp(join(tmpdir(), "conan-smoke-report-"));
   const resultFile = join(scratch, "stub-report.txt");
+  const skillsDir = join(scratch, "skills");
   try {
     const run = await runInPty(
       projectDir,
-      { CONAN_CLI_CLAUDE: stubAgent, CONAN_SMOKE_RESULT: resultFile },
+      {
+        CONAN_CLI_CLAUDE: stubAgent,
+        CONAN_SMOKE_RESULT: resultFile,
+        CONAN_CLI_SKILLS_DIR: skillsDir,
+      },
       steps,
     );
     const raw = await readFile(resultFile, "utf8").catch(() => {
@@ -98,7 +105,8 @@ async function smokeRun(steps: PtyStep[]): Promise<SmokeRun> {
         `stub agent never wrote its report (exit ${run.exitCode}); pty output:\n${run.output}`,
       );
     });
-    return { run, report: parseReport(raw), projectDir };
+    const installedSkills = await readdir(skillsDir).catch(() => [] as string[]);
+    return { run, report: parseReport(raw), projectDir, installedSkills };
   } finally {
     await rm(projectDir, { recursive: true, force: true });
     await rm(scratch, { recursive: true, force: true });
@@ -106,7 +114,7 @@ async function smokeRun(steps: PtyStep[]): Promise<SmokeRun> {
 }
 
 test("smoke: fresh dir → menu → Karpathy → stub spawned with inherited stdio and the method prompt", async () => {
-  const { run, report, projectDir } = await smokeRun([
+  const { run, report, projectDir, installedSkills } = await smokeRun([
     { waitFor: "How do you want to start?", send: "\r" }, // Methods (first entry)
     { waitFor: "Pick a method", send: "\r" }, // Karpathy (first entry)
   ]);
@@ -127,10 +135,13 @@ test("smoke: fresh dir → menu → Karpathy → stub spawned with inherited std
   assert.match(prompt, /"projectState":"new"/);
   assert.match(prompt, /"sourceFileCount":0/);
   assert.ok(prompt.includes(`"cwd":${JSON.stringify(projectDir)}`), `context cwd missing in: ${prompt}`);
+  // Dispatch installed the method's skill (US-013) before spawning the agent.
+  assert.deepEqual(installedSkills, ["karpathy-spec"]);
+  assert.match(run.output, /Installed the karpathy-spec skill/);
 });
 
 test("smoke: escape hatch → stub spawned as plain claude (no arguments)", async () => {
-  const { run, report } = await smokeRun([
+  const { run, report, installedSkills } = await smokeRun([
     // Down twice to "Start Claude instead", then confirm.
     { waitFor: "How do you want to start?", send: "\x1b[B\x1b[B\r" },
   ]);
@@ -139,4 +150,6 @@ test("smoke: escape hatch → stub spawned as plain claude (no arguments)", asyn
   assert.match(run.output, /STUB_AGENT_SPAWNED/);
   assert.equal(report["argc"], "0");
   assert.equal(report["stdin_tty"], "yes");
+  // "Start Claude instead" installs nothing (US-013).
+  assert.deepEqual(installedSkills, []);
 });
